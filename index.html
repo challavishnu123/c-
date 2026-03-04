@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C# Mastery — Complete Learning Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2234;
+    --border: #1e2d45;
+    --accent: #7c3aed;
+    --accent2: #06b6d4;
+    --accent3: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0d0a1e 0%, #0a1628 50%, #0d1a0a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    position: sticky; top:0; z-index:100;
+    backdrop-filter: blur(20px);
+  }
+  .header-inner { max-width:1400px; margin:0 auto; display:flex; align-items:center; gap:1.5rem; padding:1rem 0; }
+  .logo { font-size:1.4rem; font-weight:800; letter-spacing:-0.02em; }
+  .logo span { color:var(--accent2); }
+  .progress-bar-wrap { flex:1; background:var(--border); border-radius:99px; height:6px; overflow:hidden; }
+  .progress-bar-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); border-radius:99px; transition:width 0.5s ease; width:0%; }
+  .progress-label { font-size:0.75rem; color:var(--muted); white-space:nowrap; font-family:'JetBrains Mono',monospace; }
+
+  /* LAYOUT */
+  .layout { display:flex; max-width:1400px; margin:0 auto; min-height:calc(100vh - 65px); }
+
+  /* SIDEBAR */
+  .sidebar {
+    width:280px; min-width:280px; background:var(--surface);
+    border-right:1px solid var(--border);
+    height:calc(100vh - 65px); overflow-y:auto; position:sticky; top:65px;
+    padding:1rem 0;
+  }
+  .sidebar::-webkit-scrollbar { width:4px; }
+  .sidebar::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+  .sidebar-section { padding:0.5rem 1rem 0.25rem; font-size:0.65rem; font-weight:700; color:var(--muted); letter-spacing:0.12em; text-transform:uppercase; }
+  .topic-btn {
+    display:flex; align-items:center; gap:0.75rem; width:100%;
+    padding:0.6rem 1.2rem; border:none; background:transparent;
+    color:var(--text); cursor:pointer; text-align:left;
+    font-family:'Syne',sans-serif; font-size:0.85rem;
+    transition:all 0.15s; border-left:3px solid transparent;
+  }
+  .topic-btn:hover { background:var(--surface2); color:white; }
+  .topic-btn.active { background:rgba(124,58,237,0.15); border-left-color:var(--accent); color:white; }
+  .topic-btn.done { color:var(--accent3); }
+  .topic-btn .num { font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted); min-width:20px; }
+  .topic-btn.done .num { color:var(--accent3); }
+  .check { margin-left:auto; font-size:0.7rem; color:var(--accent3); }
+
+  /* MAIN CONTENT */
+  .main { flex:1; padding:2rem; overflow-y:auto; }
+  .topic-view { display:none; animation: fadeIn 0.3s ease; }
+  .topic-view.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+  .topic-header { margin-bottom:2rem; }
+  .topic-tag { display:inline-block; padding:0.25rem 0.75rem; background:rgba(124,58,237,0.2); border:1px solid rgba(124,58,237,0.4); border-radius:99px; font-size:0.7rem; font-family:'JetBrains Mono',monospace; color:var(--accent2); margin-bottom:0.75rem; }
+  .topic-title { font-size:2.2rem; font-weight:800; letter-spacing:-0.03em; line-height:1.1; }
+  .topic-title span { color:var(--accent2); }
+
+  /* TABS */
+  .tabs { display:flex; gap:0.25rem; margin-bottom:1.5rem; background:var(--surface); border-radius:10px; padding:0.25rem; width:fit-content; border:1px solid var(--border); }
+  .tab { padding:0.5rem 1.25rem; border-radius:7px; border:none; background:transparent; color:var(--muted); cursor:pointer; font-family:'Syne',sans-serif; font-size:0.85rem; font-weight:600; transition:all 0.2s; }
+  .tab.active { background:var(--accent); color:white; }
+
+  /* THEORY CONTENT */
+  .theory-section { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1.25rem; }
+  .theory-section h3 { font-size:1rem; font-weight:700; margin-bottom:0.75rem; color:var(--accent2); display:flex; align-items:center; gap:0.5rem; }
+  .theory-section p { font-size:0.9rem; line-height:1.7; color:#94a3b8; }
+  .theory-section ul { padding-left:1.2rem; }
+  .theory-section ul li { font-size:0.9rem; line-height:1.8; color:#94a3b8; }
+
+  /* CODE BLOCK */
+  .code-block { background:var(--code-bg); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin:1rem 0; }
+  .code-header { display:flex; align-items:center; justify-content:space-between; padding:0.6rem 1rem; background:rgba(255,255,255,0.03); border-bottom:1px solid var(--border); }
+  .code-lang { font-size:0.7rem; font-family:'JetBrains Mono',monospace; color:var(--accent2); }
+  .copy-btn { padding:0.25rem 0.75rem; background:var(--border); border:none; color:var(--muted); border-radius:5px; font-size:0.7rem; cursor:pointer; font-family:'JetBrains Mono',monospace; transition:all 0.2s; }
+  .copy-btn:hover { background:var(--accent); color:white; }
+  pre { padding:1.25rem; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:0.82rem; line-height:1.7; }
+  .kw { color:#c792ea; }
+  .ty { color:#82aaff; }
+  .str { color:#c3e88d; }
+  .num { color:#f78c6c; }
+  .cm { color:#546e7a; font-style:italic; }
+  .fn { color:#82aaff; }
+  .op { color:#89ddff; }
+
+  /* QUIZ SECTION */
+  .quiz-wrap { }
+  .quiz-q { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem; margin-bottom:1.25rem; }
+  .quiz-q-text { font-size:1rem; font-weight:600; margin-bottom:1rem; line-height:1.5; }
+  .quiz-options { display:flex; flex-direction:column; gap:0.5rem; }
+  .quiz-opt {
+    padding:0.75rem 1rem; background:var(--surface2); border:1px solid var(--border);
+    border-radius:8px; cursor:pointer; font-size:0.875rem;
+    transition:all 0.2s; display:flex; align-items:center; gap:0.75rem;
+    font-family:'Syne',sans-serif; color:var(--text); text-align:left;
+  }
+  .quiz-opt:hover:not(.disabled) { border-color:var(--accent); background:rgba(124,58,237,0.1); }
+  .quiz-opt.correct { background:rgba(16,185,129,0.15); border-color:var(--accent3); color:var(--accent3); }
+  .quiz-opt.wrong { background:rgba(239,68,68,0.15); border-color:var(--danger); color:var(--danger); }
+  .quiz-opt.disabled { cursor:default; }
+  .opt-letter { width:24px; height:24px; border-radius:50%; background:var(--border); display:flex; align-items:center; justify-content:center; font-size:0.7rem; font-weight:700; flex-shrink:0; }
+  .quiz-explanation { margin-top:0.75rem; padding:0.75rem; background:rgba(6,182,212,0.08); border:1px solid rgba(6,182,212,0.2); border-radius:8px; font-size:0.82rem; color:var(--accent2); display:none; line-height:1.6; }
+  .quiz-explanation.show { display:block; }
+
+  /* PRACTICAL */
+  .practical-wrap { }
+  .challenge { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; margin-bottom:1.25rem; }
+  .challenge-header { padding:1rem 1.5rem; background:rgba(124,58,237,0.08); border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+  .challenge-title { font-weight:700; font-size:0.95rem; }
+  .difficulty { padding:0.2rem 0.6rem; border-radius:99px; font-size:0.65rem; font-family:'JetBrains Mono',monospace; font-weight:700; }
+  .easy { background:rgba(16,185,129,0.2); color:var(--accent3); }
+  .medium { background:rgba(245,158,11,0.2); color:var(--warn); }
+  .hard { background:rgba(239,68,68,0.2); color:var(--danger); }
+  .challenge-body { padding:1.25rem 1.5rem; }
+  .challenge-desc { font-size:0.875rem; color:#94a3b8; line-height:1.6; margin-bottom:1rem; }
+  .challenge-editor { width:100%; min-height:120px; background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:1rem; font-family:'JetBrains Mono',monospace; font-size:0.82rem; color:var(--text); resize:vertical; line-height:1.6; }
+  .challenge-editor:focus { outline:none; border-color:var(--accent); }
+  .challenge-actions { display:flex; gap:0.75rem; margin-top:0.75rem; }
+  .btn { padding:0.6rem 1.25rem; border-radius:8px; border:none; cursor:pointer; font-family:'Syne',sans-serif; font-weight:600; font-size:0.85rem; transition:all 0.2s; }
+  .btn-primary { background:var(--accent); color:white; }
+  .btn-primary:hover { background:#6d28d9; }
+  .btn-secondary { background:var(--surface2); color:var(--muted); border:1px solid var(--border); }
+  .btn-secondary:hover { color:white; border-color:var(--accent2); }
+  .challenge-result { margin-top:0.75rem; padding:0.75rem; border-radius:8px; font-size:0.82rem; display:none; font-family:'JetBrains Mono',monospace; }
+  .challenge-result.pass { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:var(--accent3); display:block; }
+  .challenge-result.fail { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:var(--danger); display:block; }
+
+  /* MARK DONE BTN */
+  .done-section { margin-top:2rem; padding:1.5rem; background:var(--surface); border:1px solid var(--border); border-radius:12px; display:flex; align-items:center; justify-content:space-between; }
+  .done-section p { font-size:0.875rem; color:var(--muted); }
+  .btn-done { background:var(--accent3); color:var(--bg); padding:0.6rem 1.5rem; border-radius:8px; border:none; font-family:'Syne',sans-serif; font-weight:700; font-size:0.875rem; cursor:pointer; transition:all 0.2s; }
+  .btn-done:hover { opacity:0.85; }
+  .btn-done.marked { background:var(--surface2); color:var(--accent3); border:1px solid var(--accent3); }
+
+  /* HOME VIEW */
+  .home-view { }
+  .hero { text-align:center; padding:3rem 1rem 2rem; }
+  .hero h1 { font-size:3rem; font-weight:800; letter-spacing:-0.04em; line-height:1; margin-bottom:1rem; }
+  .hero h1 span { color:var(--accent2); }
+  .hero p { font-size:1rem; color:var(--muted); max-width:500px; margin:0 auto 2rem; line-height:1.6; }
+  .stats-row { display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; margin-bottom:3rem; }
+  .stat { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.25rem 2rem; text-align:center; }
+  .stat .val { font-size:2rem; font-weight:800; color:var(--accent2); font-family:'JetBrains Mono',monospace; }
+  .stat .lbl { font-size:0.75rem; color:var(--muted); margin-top:0.25rem; }
+  .topics-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:0.75rem; }
+  .topic-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:1rem; cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:0.75rem; }
+  .topic-card:hover { border-color:var(--accent); background:rgba(124,58,237,0.05); transform:translateY(-1px); }
+  .topic-card.done-card { border-color:rgba(16,185,129,0.3); }
+  .card-num { font-family:'JetBrains Mono',monospace; font-size:0.7rem; color:var(--muted); min-width:28px; }
+  .card-name { font-size:0.875rem; font-weight:600; }
+  .card-check { margin-left:auto; color:var(--accent3); font-size:0.9rem; }
+
+  /* AI CHAT */
+  .ai-section { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-top:1.25rem; }
+  .ai-section h3 { font-size:0.875rem; font-weight:700; margin-bottom:0.75rem; display:flex; align-items:center; gap:0.5rem; color:var(--accent2); }
+  .ai-input-row { display:flex; gap:0.5rem; }
+  .ai-input { flex:1; background:var(--code-bg); border:1px solid var(--border); border-radius:8px; padding:0.7rem 1rem; font-family:'Syne',sans-serif; font-size:0.85rem; color:var(--text); }
+  .ai-input:focus { outline:none; border-color:var(--accent); }
+  .ai-response { margin-top:0.75rem; padding:0.75rem; background:var(--code-bg); border-radius:8px; font-size:0.85rem; line-height:1.6; color:#94a3b8; min-height:60px; display:none; border:1px solid var(--border); }
+  .ai-response.show { display:block; }
+  .ai-loading { color:var(--accent2); font-style:italic; }
+
+  /* NAV ARROWS */
+  .nav-arrows { display:flex; gap:0.75rem; margin-top:1.5rem; }
+
+  @media(max-width:768px) {
+    .sidebar { display:none; }
+    .hero h1 { font-size:2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">C<span>#</span> Mastery</div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 25 done</div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">C# Fundamentals</div>
+    <!-- topics injected by JS -->
+  </aside>
+
+  <main class="main" id="main">
+    <!-- views injected by JS -->
+  </main>
+</div>
+
+<script>
+const TOPICS = [
+  {
+    id: 'variables', num: 1, name: 'Variables',
+    theory: {
+      summary: 'A variable is a named storage location in memory that holds a value. In C#, every variable has a type that determines what kind of data it can store.',
+      keyPoints: ['Variables must be declared before use', 'C# is strongly typed — type must match value', 'var keyword allows type inference', 'Variables are case-sensitive'],
+      code: `<span class="cm">// Explicit type declaration</span>
+<span class="ty">int</span> age <span class="op">=</span> <span class="num">25</span>;
+<span class="ty">string</span> name <span class="op">=</span> <span class="str">"Vishn"</span>;
+<span class="ty">double</span> salary <span class="op">=</span> <span class="num">45000.50</span>;
+<span class="ty">bool</span> isActive <span class="op">=</span> <span class="kw">true</span>;
+
+<span class="cm">// Type inference with var</span>
+<span class="kw">var</span> city <span class="op">=</span> <span class="str">"Chennai"</span>;     <span class="cm">// inferred as string</span>
+<span class="kw">var</span> count <span class="op">=</span> <span class="num">10</span>;          <span class="cm">// inferred as int</span>
+
+<span class="cm">// Constants (unchangeable)</span>
+<span class="kw">const</span> <span class="ty">double</span> PI <span class="op">=</span> <span class="num">3.14159</span>;
+
+Console.<span class="fn">WriteLine</span>(<span class="str">$"Name: {name}, Age: {age}"</span>);`
+    },
+    quiz: [
+      { q: 'Which keyword is used to declare a variable whose type is inferred by the compiler?', opts: ['let','auto','var','dynamic'], ans: 2, exp: 'The "var" keyword tells C# to infer the type from the assigned value at compile time.' },
+      { q: 'What happens if you try to change a const variable?', opts: ['It silently ignores', 'Runtime exception', 'Compile-time error', 'It creates a new variable'], ans: 2, exp: 'const values are resolved at compile time — changing them causes a compile-time error.' },
+      { q: 'C# is what type of language regarding types?', opts: ['Loosely typed','Strongly typed','Dynamically typed','Untyped'], ans: 1, exp: 'C# is strongly typed — every variable must have a declared (or inferred) type.' }
+    ],
+    challenges: [
+      { title:'Declare & Print Variables', difficulty:'easy', desc:'Write C# code to declare an int named "age" set to 22, a string "name" with your name, and a bool "isStudent" set to true. Then print all three.', hint:'int age = 22;\nstring name = "Alice";\nbool isStudent = true;\nConsole.WriteLine($"Name: {name}, Age: {age}, Student: {isStudent}");', check: (v) => v.includes('int') && v.includes('string') && v.includes('bool') && v.includes('Console.WriteLine') }
+    ]
+  },
+  {
+    id: 'datatypes', num: 2, name: 'Data Types',
+    theory: {
+      summary: 'C# has two categories of data types: Value Types (stored directly in memory) and Reference Types (store a reference/pointer to data).',
+      keyPoints: ['Value types: int, double, float, char, bool, decimal, struct', 'Reference types: string, arrays, class, object, interface', 'Value types default to 0/false; reference types default to null', 'Use decimal for financial calculations (more precise than double)'],
+      code: `<span class="cm">// Value Types</span>
+<span class="ty">byte</span> b <span class="op">=</span> <span class="num">255</span>;           <span class="cm">// 0–255</span>
+<span class="ty">short</span> s <span class="op">=</span> <span class="num">32000</span>;
+<span class="ty">int</span> i <span class="op">=</span> <span class="num">2_000_000</span>;     <span class="cm">// underscores for readability</span>
+<span class="ty">long</span> l <span class="op">=</span> <span class="num">9_000_000_000L</span>;
+<span class="ty">float</span> f <span class="op">=</span> <span class="num">3.14f</span>;
+<span class="ty">double</span> d <span class="op">=</span> <span class="num">3.14159265358979</span>;
+<span class="ty">decimal</span> money <span class="op">=</span> <span class="num">99.99m</span>;  <span class="cm">// for finance!</span>
+<span class="ty">char</span> grade <span class="op">=</span> <span class="str">'A'</span>;
+<span class="ty">bool</span> done <span class="op">=</span> <span class="kw">false</span>;
+
+<span class="cm">// Reference Types</span>
+<span class="ty">string</span> msg <span class="op">=</span> <span class="str">"Hello C#"</span>;
+<span class="ty">object</span> anything <span class="op">=</span> <span class="num">42</span>;   <span class="cm">// can hold any type</span>
+
+<span class="cm">// Check sizes</span>
+Console.<span class="fn">WriteLine</span>(<span class="ty">sizeof</span>(<span class="ty">int</span>));     <span class="cm">// 4 bytes</span>
+Console.<span class="fn">WriteLine</span>(<span class="ty">sizeof</span>(<span class="ty">double</span>));  <span class="cm">// 8 bytes</span>`
+    },
+    quiz: [
+      { q: 'Which data type should you use for financial calculations?', opts: ['float','double','decimal','long'], ans: 2, exp: 'decimal has 28-29 significant digits and avoids floating-point rounding errors, making it ideal for money.' },
+      { q: 'What is the default value of a bool in C#?', opts: ['null','true','false','0'], ans: 2, exp: 'bool defaults to false, int to 0, string to null.' },
+      { q: 'Which of these is a Reference Type?', opts: ['int','bool','string','double'], ans: 2, exp: 'string is a reference type in C#, even though it behaves like a value type due to immutability.' }
+    ],
+    challenges: [
+      { title:'Data Type Explorer', difficulty:'easy', desc:'Declare one variable of each: int, double, decimal, char, bool, string. Print them all using Console.WriteLine.', hint:'int x = 10;\ndouble pi = 3.14;\ndecimal price = 19.99m;\nchar grade = \'A\';\nbool active = true;\nstring name = "C#";\nConsole.WriteLine($"{x} {pi} {price} {grade} {active} {name}");', check: (v) => v.includes('decimal') && v.includes('char') && v.includes('bool') }
+    ]
+  },
+  {
+    id: 'typecasting', num: 3, name: 'Type Casting',
+    theory: {
+      summary: 'Type casting converts a value from one data type to another. C# supports implicit (automatic) and explicit (manual) casting.',
+      keyPoints: ['Implicit casting: smaller → larger type (safe, auto)', 'Explicit casting: larger → smaller type (may lose data)', 'Use Convert class for safe conversions', 'Use TryParse to avoid exceptions on invalid input'],
+      code: `<span class="cm">// Implicit casting (automatic, safe)</span>
+<span class="ty">int</span> num <span class="op">=</span> <span class="num">100</span>;
+<span class="ty">double</span> result <span class="op">=</span> num;  <span class="cm">// int → double, automatic</span>
+
+<span class="cm">// Explicit casting (may lose data)</span>
+<span class="ty">double</span> price <span class="op">=</span> <span class="num">9.99</span>;
+<span class="ty">int</span> rounded <span class="op">=</span> (<span class="ty">int</span>)price;  <span class="cm">// → 9 (truncated!)</span>
+
+<span class="cm">// Convert class (safer)</span>
+<span class="ty">string</span> s <span class="op">=</span> <span class="str">"42"</span>;
+<span class="ty">int</span> parsed <span class="op">=</span> Convert.<span class="fn">ToInt32</span>(s);
+<span class="ty">double</span> d <span class="op">=</span> Convert.<span class="fn">ToDouble</span>(s);
+
+<span class="cm">// TryParse (best for user input)</span>
+<span class="ty">string</span> input <span class="op">=</span> <span class="str">"123abc"</span>;
+<span class="kw">if</span> (<span class="ty">int</span>.<span class="fn">TryParse</span>(input, <span class="kw">out</span> <span class="ty">int</span> val))
+    Console.<span class="fn">WriteLine</span>(<span class="str">$"Parsed: {val}"</span>);
+<span class="kw">else</span>
+    Console.<span class="fn">WriteLine</span>(<span class="str">"Invalid number!"</span>);`
+    },
+    quiz: [
+      { q: 'What does explicit casting from double to int do with 9.99?', opts: ['Rounds to 10','Truncates to 9','Throws exception','Returns null'], ans: 1, exp: 'Explicit casting truncates the decimal part — it does NOT round. 9.99 becomes 9.' },
+      { q: 'Which method is safest for parsing user input?', opts: ['int.Parse()','Convert.ToInt32()','int.TryParse()','(int)value'], ans: 2, exp: 'TryParse returns false instead of throwing an exception when conversion fails.' },
+      { q: 'Which direction requires implicit casting?', opts: ['double to int','long to int','int to double','string to int'], ans: 2, exp: 'int to double is implicit (widening) — going from smaller to larger type is safe and automatic.' }
+    ],
+    challenges: [
+      { title:'Safe Parser', difficulty:'medium', desc:'Write code that takes a string "123.45", converts it to double using Convert.ToDouble, then casts to int explicitly and prints both values.', hint:'string s = "123.45";\ndouble d = Convert.ToDouble(s);\nint i = (int)d;\nConsole.WriteLine($"Double: {d}, Int: {i}");', check: (v) => v.includes('Convert.ToDouble') && v.includes('(int)') }
+    ]
+  },
+  {
+    id: 'operators', num: 4, name: 'Operators',
+    theory: {
+      summary: 'Operators perform operations on variables and values. C# has arithmetic, comparison, logical, assignment, and bitwise operators.',
+      keyPoints: ['Arithmetic: +, -, *, /, % (modulus)', 'Comparison: ==, !=, <, >, <=, >=', 'Logical: && (AND), || (OR), ! (NOT)', 'Assignment: =, +=, -=, *=, /=', 'Ternary: condition ? valueIfTrue : valueIfFalse'],
+      code: `<span class="cm">// Arithmetic</span>
+<span class="ty">int</span> a <span class="op">=</span> <span class="num">10</span>, b <span class="op">=</span> <span class="num">3</span>;
+Console.<span class="fn">WriteLine</span>(a <span class="op">+</span> b);   <span class="cm">// 13</span>
+Console.<span class="fn">WriteLine</span>(a <span class="op">%</span> b);   <span class="cm">// 1 (remainder)</span>
+Console.<span class="fn">WriteLine</span>(a <span class="op">/</span> b);   <span class="cm">// 3 (integer division!)</span>
+
+<span class="cm">// Comparison</span>
+Console.<span class="fn">WriteLine</span>(a <span class="op">></span> b);   <span class="cm">// True</span>
+Console.<span class="fn">WriteLine</span>(a <span class="op">==</span> <span class="num">10</span>); <span class="cm">// True</span>
+
+<span class="cm">// Logical</span>
+<span class="ty">bool</span> result <span class="op">=</span> (a <span class="op">></span> <span class="num">5</span>) <span class="op">&&</span> (b <span class="op"><</span> <span class="num">5</span>);  <span class="cm">// True</span>
+
+<span class="cm">// Ternary operator</span>
+<span class="ty">string</span> status <span class="op">=</span> a <span class="op">></span> b <span class="op">?</span> <span class="str">"a is bigger"</span> <span class="op">:</span> <span class="str">"b is bigger"</span>;
+
+<span class="cm">// Null coalescing (??) — C# special!</span>
+<span class="ty">string</span> name <span class="op">=</span> <span class="kw">null</span>;
+<span class="ty">string</span> display <span class="op">=</span> name <span class="op">??</span> <span class="str">"Unknown"</span>;  <span class="cm">// "Unknown"</span>`
+    },
+    quiz: [
+      { q: 'What does 10 % 3 evaluate to?', opts: ['3','1','0','0.33'], ans: 1, exp: '% is the modulus operator — it returns the remainder of division. 10 ÷ 3 = 3 remainder 1.' },
+      { q: 'What does the ?? operator do?', opts: ['Divides safely','Checks null and returns right side if left is null','Logical AND','Bitwise OR'], ans: 1, exp: 'The null coalescing operator (??) returns the left value if not null, otherwise returns the right value.' },
+      { q: 'What is 10 / 3 in C# (both integers)?', opts: ['3.33','3','4','Error'], ans: 1, exp: 'Integer division truncates the decimal. 10/3 = 3. To get 3.33, at least one operand must be double.' }
+    ],
+    challenges: [
+      { title:'Grade Calculator', difficulty:'easy', desc:'Use the ternary operator: declare int score = 75. If score >= 60, set string result to "Pass", else "Fail". Print the result.', hint:'int score = 75;\nstring result = score >= 60 ? "Pass" : "Fail";\nConsole.WriteLine(result);', check: (v) => v.includes('?') && v.includes(':') && v.includes('Console.WriteLine') }
+    ]
+  },
+  {
+    id: 'strings', num: 5, name: 'Strings',
+    theory: {
+      summary: 'Strings in C# are immutable sequences of characters. The string class provides rich methods for manipulation, searching, and formatting.',
+      keyPoints: ['Strings are immutable — operations return new strings', 'Use StringBuilder for heavy string manipulation (performance)', 'String interpolation: $"Hello {name}"', 'Verbatim strings: @"C:\\Users\\path" (no escape needed)'],
+      code: `<span class="ty">string</span> s <span class="op">=</span> <span class="str">"Hello, World!"</span>;
+
+<span class="cm">// Properties</span>
+Console.<span class="fn">WriteLine</span>(s.<span class="fn">Length</span>);         <span class="cm">// 13</span>
+Console.<span class="fn">WriteLine</span>(s.<span class="fn">ToUpper</span>());    <span class="cm">// HELLO, WORLD!</span>
+Console.<span class="fn">WriteLine</span>(s.<span class="fn">ToLower</span>());    <span class="cm">// hello, world!</span>
+Console.<span class="fn">WriteLine</span>(s.<span class="fn">Contains</span>(<span class="str">"World"</span>)); <span class="cm">// True</span>
+Console.<span class="fn">WriteLine</span>(s.<span class="fn">Replace</span>(<span class="str">"World"</span>, <span class="str">"C#"</span>)); <span class="cm">// Hello, C#!</span>
+Console.<span class="fn">WriteLine</span>(s.<span class="fn">Substring</span>(<span class="num">7</span>, <span class="num">5</span>)); <span class="cm">// World</span>
+Console.<span class="fn">WriteLine</span>(s.<span class="fn">IndexOf</span>(<span class="str">"o"</span>));   <span class="cm">// 4</span>
+Console.<span class="fn">WriteLine</span>(s.<span class="fn">Trim</span>());       <span class="cm">// removes whitespace</span>
+
+<span class="cm">// Splitting & Joining</span>
+<span class="ty">string</span>[] parts <span class="op">=</span> <span class="str">"a,b,c"</span>.<span class="fn">Split</span>(<span class="str">','</span>);
+<span class="ty">string</span> joined <span class="op">=</span> <span class="ty">string</span>.<span class="fn">Join</span>(<span class="str">"-"</span>, parts); <span class="cm">// a-b-c</span>
+
+<span class="cm">// String interpolation</span>
+<span class="ty">string</span> name <span class="op">=</span> <span class="str">"Dev"</span>;
+<span class="ty">int</span> yr <span class="op">=</span> <span class="num">2024</span>;
+Console.<span class="fn">WriteLine</span>(<span class="str">$"Hello {name}, year is {yr}"</span>);`
+    },
+    quiz: [
+      { q: 'What does string.Split(",") return?', opts: ['a char','a List','a string[]','an int'], ans: 2, exp: 'Split returns a string array (string[]) containing each segment between the delimiter.' },
+      { q: 'Why is StringBuilder preferred for many concatenations?', opts: ['It uses less RAM','Strings are immutable so each + creates a new object','It is type-safe','It supports Unicode'], ans: 1, exp: 'Each string concatenation creates a new string in memory. StringBuilder modifies in-place, making it O(n) instead of O(n²).' },
+      { q: 'What does s.Substring(0, 5) return for "Hello World"?', opts: ['"Hello"','World','Hello World','H'], ans: 0, exp: 'Substring(startIndex, length) — starting at 0, take 5 characters = "Hello".' }
+    ],
+    challenges: [
+      { title:'String Manipulator', difficulty:'easy', desc:'Given string s = "  csharp is awesome  ", trim it, convert to uppercase, replace "IS" with "WAS", and print the result.', hint:'string s = "  csharp is awesome  ";\nstring result = s.Trim().ToUpper().Replace("IS", "WAS");\nConsole.WriteLine(result);', check: (v) => v.includes('Trim') && v.includes('ToUpper') && v.includes('Replace') }
+    ]
+  },
+  {
+    id: 'booleans', num: 6, name: 'Booleans',
+    theory: {
+      summary: 'bool is a fundamental type representing true or false. Booleans are the backbone of all decision-making and conditional logic in C#.',
+      keyPoints: ['bool type has only two values: true or false', 'Default value of bool is false', 'Logical operators: && (AND), || (OR), ! (NOT)', 'Short-circuit evaluation: && stops if left is false'],
+      code: `<span class="ty">bool</span> isLoggedIn <span class="op">=</span> <span class="kw">true</span>;
+<span class="ty">bool</span> hasPermission <span class="op">=</span> <span class="kw">false</span>;
+
+<span class="cm">// Logical AND — both must be true</span>
+<span class="ty">bool</span> canAccess <span class="op">=</span> isLoggedIn <span class="op">&&</span> hasPermission;  <span class="cm">// false</span>
+
+<span class="cm">// Logical OR — at least one true</span>
+<span class="ty">bool</span> canView <span class="op">=</span> isLoggedIn <span class="op">||</span> hasPermission;    <span class="cm">// true</span>
+
+<span class="cm">// Logical NOT</span>
+<span class="ty">bool</span> isLoggedOut <span class="op">=</span> <span class="op">!</span>isLoggedIn;  <span class="cm">// false</span>
+
+<span class="cm">// Comparison returns bool</span>
+<span class="ty">int</span> age <span class="op">=</span> <span class="num">20</span>;
+<span class="ty">bool</span> isAdult <span class="op">=</span> age <span class="op">>=</span> <span class="num">18</span>;  <span class="cm">// true</span>
+
+<span class="cm">// Nullable bool</span>
+<span class="ty">bool</span>? unknown <span class="op">=</span> <span class="kw">null</span>;   <span class="cm">// can be null, true, or false</span>
+Console.<span class="fn">WriteLine</span>(unknown <span class="op">??</span> <span class="kw">false</span>); <span class="cm">// false</span>`
+    },
+    quiz: [
+      { q: 'What is the result of: true && false || true?', opts: ['false','true','Error','null'], ans: 1, exp: '&& has higher precedence than ||. So: (true && false) || true = false || true = true.' },
+      { q: 'What is the default value of bool?', opts: ['null','true','false','0'], ans: 2, exp: 'Uninitialized bool fields in a class default to false. Local variables must be assigned before use.' },
+      { q: 'What does short-circuit evaluation mean for &&?', opts: ['Always evaluates both sides','Stops if right side is false','Stops if left side is false','Only works with booleans'], ans: 2, exp: 'With &&, if the left operand is false, the right is never evaluated — the result can only be false.' }
+    ],
+    challenges: [
+      { title:'Access Control', difficulty:'easy', desc:'Declare bool isAdmin = true, bool isActive = false. Print whether user can access admin panel (both must be true) and whether they can view dashboard (either can be true).', hint:'bool isAdmin = true;\nbool isActive = false;\nConsole.WriteLine("Admin panel: " + (isAdmin && isActive));\nConsole.WriteLine("Dashboard: " + (isAdmin || isActive));', check: (v) => v.includes('&&') && v.includes('||') }
+    ]
+  },
+  {
+    id: 'ifelse', num: 7, name: 'If Else',
+    theory: {
+      summary: 'Conditional statements let your program make decisions. C# uses if, else if, and else to control flow based on boolean conditions.',
+      keyPoints: ['if executes when condition is true', 'else runs when all if/else-if conditions are false', 'else-if chains multiple conditions', 'Braces {} recommended even for single-line blocks'],
+      code: `<span class="ty">int</span> score <span class="op">=</span> <span class="num">78</span>;
+
+<span class="kw">if</span> (score <span class="op">>=</span> <span class="num">90</span>)
+    Console.<span class="fn">WriteLine</span>(<span class="str">"Grade: A"</span>);
+<span class="kw">else if</span> (score <span class="op">>=</span> <span class="num">80</span>)
+    Console.<span class="fn">WriteLine</span>(<span class="str">"Grade: B"</span>);
+<span class="kw">else if</span> (score <span class="op">>=</span> <span class="num">70</span>)
+    Console.<span class="fn">WriteLine</span>(<span class="str">"Grade: C"</span>);
+<span class="kw">else if</span> (score <span class="op">>=</span> <span class="num">60</span>)
+    Console.<span class="fn">WriteLine</span>(<span class="str">"Grade: D"</span>);
+<span class="kw">else</span>
+    Console.<span class="fn">WriteLine</span>(<span class="str">"Grade: F"</span>);
+
+<span class="cm">// Nested if</span>
+<span class="ty">int</span> age <span class="op">=</span> <span class="num">25</span>;
+<span class="ty">bool</span> hasID <span class="op">=</span> <span class="kw">true</span>;
+
+<span class="kw">if</span> (age <span class="op">>=</span> <span class="num">18</span>) {
+    <span class="kw">if</span> (hasID)
+        Console.<span class="fn">WriteLine</span>(<span class="str">"Entry allowed"</span>);
+    <span class="kw">else</span>
+        Console.<span class="fn">WriteLine</span>(<span class="str">"Need ID"</span>);
+} <span class="kw">else</span> {
+    Console.<span class="fn">WriteLine</span>(<span class="str">"Too young"</span>);
+}`
+    },
+    quiz: [
+      { q: 'If score=75, which prints? if(s>80) "A" else if(s>70) "B" else "C"', opts: ['"A"','"B"','"C"','Nothing'], ans: 1, exp: '75 is not > 80, but 75 > 70 is true, so "B" is printed.' },
+      { q: 'Can you have an else without an if?', opts: ['Yes','No','Only in loops','Only in methods'], ans: 1, exp: 'else must always be paired with an if. It cannot exist independently.' },
+      { q: 'What is the recommended practice for if block bodies?', opts: ['Never use braces','Always use braces {}','Only for multi-line','Use semicolons'], ans: 1, exp: 'Best practice: always use {} even for single-line bodies to prevent bugs when adding more lines later.' }
+    ],
+    challenges: [
+      { title:'BMI Classifier', difficulty:'medium', desc:'Declare double bmi = 22.5. Use if-else if-else to print: Underweight (< 18.5), Normal (18.5-24.9), Overweight (25-29.9), Obese (30+).', hint:'double bmi = 22.5;\nif (bmi < 18.5) Console.WriteLine("Underweight");\nelse if (bmi < 25) Console.WriteLine("Normal");\nelse if (bmi < 30) Console.WriteLine("Overweight");\nelse Console.WriteLine("Obese");', check: (v) => v.includes('else if') && v.includes('else') && v.includes('bmi') }
+    ]
+  },
+  {
+    id: 'switch', num: 8, name: 'Switch',
+    theory: {
+      summary: 'Switch is a cleaner alternative to multiple else-if chains when comparing one value against many constants. C# 8+ added powerful switch expressions.',
+      keyPoints: ['Each case must end with break (or return/throw)', 'default case is like the final else', 'Switch expression (C# 8+) is more concise', 'Can switch on strings, enums, ints, and more'],
+      code: `<span class="ty">int</span> day <span class="op">=</span> <span class="num">3</span>;
+
+<span class="cm">// Traditional switch statement</span>
+<span class="kw">switch</span> (day) {
+    <span class="kw">case</span> <span class="num">1</span>: Console.<span class="fn">WriteLine</span>(<span class="str">"Monday"</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="num">2</span>: Console.<span class="fn">WriteLine</span>(<span class="str">"Tuesday"</span>); <span class="kw">break</span>;
+    <span class="kw">case</span> <span class="num">3</span>: Console.<span class="fn">WriteLine</span>(<span class="str">"Wednesday"</span>); <span class="kw">break</span>;
+    <span class="kw">default</span>: Console.<span class="fn">WriteLine</span>(<span class="str">"Other day"</span>); <span class="kw">break</span>;
+}
+
+<span class="cm">// C# 8+ switch expression (modern, concise)</span>
+<span class="ty">string</span> dayName <span class="op">=</span> day <span class="kw">switch</span> {
+    <span class="num">1</span> <span class="op">=></span> <span class="str">"Monday"</span>,
+    <span class="num">2</span> <span class="op">=></span> <span class="str">"Tuesday"</span>,
+    <span class="num">3</span> <span class="op">=></span> <span class="str">"Wednesday"</span>,
+    _ <span class="op">=></span> <span class="str">"Unknown"</span>  <span class="cm">// _ is default</span>
+};
+
+<span class="cm">// Multiple cases for same action</span>
+<span class="kw">switch</span> (day) {
+    <span class="kw">case</span> <span class="num">6</span>:
+    <span class="kw">case</span> <span class="num">7</span>:
+        Console.<span class="fn">WriteLine</span>(<span class="str">"Weekend!"</span>); <span class="kw">break</span>;
+    <span class="kw">default</span>:
+        Console.<span class="fn">WriteLine</span>(<span class="str">"Weekday"</span>); <span class="kw">break</span>;
+}`
+    },
+    quiz: [
+      { q: 'What happens if you forget "break" in a switch case?', opts: ['It auto-breaks','Compilation error in C#','Falls through to next case (in older langs, not C#)','Nothing'], ans: 1, exp: 'In C#, unlike C/Java, fall-through is a compile error. You MUST have break, return, goto, or throw.' },
+      { q: 'What is "_" in a switch expression?', opts: ['A variable name','The default case','A wildcard for any string','A null check'], ans: 1, exp: 'In switch expressions, _ is the discard pattern — it acts as the default case, matching anything.' },
+      { q: 'Can you switch on a string in C#?', opts: ['No, only integers','No, only enums','Yes','Only in C# 9+'], ans: 2, exp: 'C# switch supports strings, enums, integers, chars, and with patterns (C# 7+) even more types.' }
+    ],
+    challenges: [
+      { title:'Season Finder', difficulty:'easy', desc:'Given int month = 7, use a switch expression to assign the season (Dec-Feb: Winter, Mar-May: Spring, Jun-Aug: Summer, Sep-Nov: Autumn) and print it.', hint:'int month = 7;\nstring season = month switch {\n    12 or 1 or 2 => "Winter",\n    3 or 4 or 5 => "Spring",\n    6 or 7 or 8 => "Summer",\n    _ => "Autumn"\n};\nConsole.WriteLine(season);', check: (v) => v.includes('switch') && v.includes('=>') }
+    ]
+  },
+  {
+    id: 'forforeach', num: 9, name: 'For & Foreach Loops',
+    theory: {
+      summary: 'Loops repeat code blocks. "for" is ideal when you know the count; "foreach" elegantly iterates collections.',
+      keyPoints: ['for(init; condition; increment) — classic counting loop', 'foreach(type item in collection) — iterates each element', 'Use for when index matters; foreach when only value needed', 'for loop can go backwards: for(int i=10; i>=0; i--)'],
+      code: `<span class="cm">// For loop — counting</span>
+<span class="kw">for</span> (<span class="ty">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> <span class="num">5</span>; i<span class="op">++</span>) {
+    Console.<span class="fn">WriteLine</span>(<span class="str">$"i = {i}"</span>);
+}
+
+<span class="cm">// Reverse loop</span>
+<span class="kw">for</span> (<span class="ty">int</span> i <span class="op">=</span> <span class="num">10</span>; i <span class="op">>=</span> <span class="num">1</span>; i<span class="op">--</span>)
+    Console.<span class="fn">Write</span>(i <span class="op">+</span> <span class="str">" "</span>);  <span class="cm">// 10 9 8 ... 1</span>
+
+<span class="cm">// Foreach — iterating a collection</span>
+<span class="ty">string</span>[] fruits <span class="op">=</span> { <span class="str">"Apple"</span>, <span class="str">"Banana"</span>, <span class="str">"Cherry"</span> };
+<span class="kw">foreach</span> (<span class="ty">string</span> fruit <span class="kw">in</span> fruits) {
+    Console.<span class="fn">WriteLine</span>(fruit);
+}
+
+<span class="cm">// Nested loops (multiplication table)</span>
+<span class="kw">for</span> (<span class="ty">int</span> i <span class="op">=</span> <span class="num">1</span>; i <span class="op"><=</span> <span class="num">3</span>; i<span class="op">++</span>)
+    <span class="kw">for</span> (<span class="ty">int</span> j <span class="op">=</span> <span class="num">1</span>; j <span class="op"><=</span> <span class="num">3</span>; j<span class="op">++</span>)
+        Console.<span class="fn">WriteLine</span>(<span class="str">$"{i} x {j} = {i*j}"</span>);`
+    },
+    quiz: [
+      { q: 'What prints? for(int i=0; i<3; i++) Console.Write(i);', opts: ['1 2 3','0 1 2','0 1 2 3','Error'], ans: 1, exp: 'Loop runs while i < 3. i starts at 0, so prints 0, 1, 2 (stops before 3).' },
+      { q: 'When should you use foreach instead of for?', opts: ['When index is needed','When modifying the collection','When only reading each element','When using primitives'], ans: 2, exp: 'foreach is ideal when you only need to read each element. You cannot modify the collection while iterating.' },
+      { q: 'How do you iterate an array backwards?', opts: ['foreach reverse','for(int i=arr.Length-1; i>=0; i--)','backfor(i in arr)','arr.Reverse().foreach'], ans: 1, exp: 'Start at array.Length-1 (last index), decrement i--, stop when i >= 0.' }
+    ],
+    challenges: [
+      { title:'FizzBuzz', difficulty:'medium', desc:'Write a for loop from 1 to 20. If divisible by 3 print "Fizz", by 5 print "Buzz", by both print "FizzBuzz", else print the number.', hint:'for(int i = 1; i <= 20; i++) {\n    if(i % 3 == 0 && i % 5 == 0) Console.WriteLine("FizzBuzz");\n    else if(i % 3 == 0) Console.WriteLine("Fizz");\n    else if(i % 5 == 0) Console.WriteLine("Buzz");\n    else Console.WriteLine(i);\n}', check: (v) => v.includes('FizzBuzz') && v.includes('%') && v.includes('for') }
+    ]
+  },
+  {
+    id: 'while', num: 10, name: 'While Loop',
+    theory: {
+      summary: 'while and do-while loops repeat as long as a condition is true. Use when the number of iterations is not known in advance.',
+      keyPoints: ['while: checks condition BEFORE executing body', 'do-while: executes body FIRST, then checks condition', 'do-while always runs at least once', 'Ensure loop eventually terminates to avoid infinite loops'],
+      code: `<span class="cm">// while — checks condition first</span>
+<span class="ty">int</span> count <span class="op">=</span> <span class="num">0</span>;
+<span class="kw">while</span> (count <span class="op"><</span> <span class="num">5</span>) {
+    Console.<span class="fn">WriteLine</span>(<span class="str">$"Count: {count}"</span>);
+    count<span class="op">++</span>;
+}
+
+<span class="cm">// do-while — runs body at least once</span>
+<span class="ty">int</span> n <span class="op">=</span> <span class="num">10</span>;
+<span class="kw">do</span> {
+    Console.<span class="fn">WriteLine</span>(n);
+    n<span class="op">--</span>;
+} <span class="kw">while</span> (n <span class="op">></span> <span class="num">0</span>);
+
+<span class="cm">// Common pattern: user input validation</span>
+<span class="ty">int</span> input;
+<span class="kw">do</span> {
+    Console.<span class="fn">Write</span>(<span class="str">"Enter number (1-10): "</span>);
+    <span class="ty">int</span>.<span class="fn">TryParse</span>(Console.<span class="fn">ReadLine</span>(), <span class="kw">out</span> input);
+} <span class="kw">while</span> (input <span class="op"><</span> <span class="num">1</span> <span class="op">||</span> input <span class="op">></span> <span class="num">10</span>);`
+    },
+    quiz: [
+      { q: 'What is the key difference between while and do-while?', opts: ['Speed','do-while always executes body at least once','while is faster','do-while uses a different syntax'], ans: 1, exp: 'do-while executes the body before checking the condition, guaranteeing at least one execution.' },
+      { q: 'int i=5; while(i<5) { Console.Write(i); i++; } — what prints?', opts: ['5','4','Nothing (0 iterations)','Infinite loop'], ans: 2, exp: 'The condition i<5 is false immediately (5 is not < 5), so the loop body never executes.' },
+      { q: 'When is do-while most useful?', opts: ['When you know iteration count','For menus and input validation','For iterating arrays','Never — for is always better'], ans: 1, exp: 'do-while is perfect for menus, where you want to display options at least once and repeat until valid input.' }
+    ],
+    challenges: [
+      { title:'Countdown Timer', difficulty:'easy', desc:'Use a while loop to count down from 10 to 1, printing each number. After the loop, print "Blast off!".', hint:'int i = 10;\nwhile (i >= 1) {\n    Console.WriteLine(i);\n    i--;\n}\nConsole.WriteLine("Blast off!");', check: (v) => v.includes('while') && v.includes('Blast off') }
+    ]
+  },
+  {
+    id: 'breakcontinue', num: 11, name: 'Break & Continue',
+    theory: {
+      summary: 'break exits a loop immediately. continue skips the current iteration and moves to the next. Both give fine-grained control over loop execution.',
+      keyPoints: ['break: exits the loop entirely', 'continue: skips to next iteration', 'In nested loops, break/continue only affect the innermost loop', 'Use sparingly — too many can make code hard to read'],
+      code: `<span class="cm">// break — exit loop early</span>
+<span class="kw">for</span> (<span class="ty">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> <span class="num">10</span>; i<span class="op">++</span>) {
+    <span class="kw">if</span> (i <span class="op">==</span> <span class="num">5</span>) <span class="kw">break</span>;   <span class="cm">// stops at 5</span>
+    Console.<span class="fn">Write</span>(i <span class="op">+</span> <span class="str">" "</span>);  <span class="cm">// prints 0 1 2 3 4</span>
+}
+
+<span class="cm">// continue — skip current iteration</span>
+<span class="kw">for</span> (<span class="ty">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> <span class="num">10</span>; i<span class="op">++</span>) {
+    <span class="kw">if</span> (i <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>) <span class="kw">continue</span>; <span class="cm">// skip even numbers</span>
+    Console.<span class="fn">Write</span>(i <span class="op">+</span> <span class="str">" "</span>);   <span class="cm">// prints 1 3 5 7 9</span>
+}
+
+<span class="cm">// Find first prime example</span>
+<span class="ty">int</span>[] nums <span class="op">=</span> { <span class="num">4</span>, <span class="num">6</span>, <span class="num">7</span>, <span class="num">9</span>, <span class="num">11</span> };
+<span class="kw">foreach</span> (<span class="ty">int</span> n <span class="kw">in</span> nums) {
+    <span class="kw">if</span> (n <span class="op">==</span> <span class="num">7</span> <span class="op">||</span> n <span class="op">==</span> <span class="num">11</span>) {
+        Console.<span class="fn">WriteLine</span>(<span class="str">$"First prime: {n}"</span>);
+        <span class="kw">break</span>;  <span class="cm">// stop after finding first</span>
+    }
+}`
+    },
+    quiz: [
+      { q: 'What does continue do inside a for loop?', opts: ['Exits the loop','Pauses execution','Skips to next iteration','Restarts from beginning'], ans: 2, exp: 'continue skips the rest of the current iteration body and jumps to the loop increment (i++).' },
+      { q: 'If break is inside a nested for loop, what does it exit?', opts: ['All loops','The outermost loop','Only the innermost loop containing it','The entire program'], ans: 2, exp: 'break only exits the innermost loop that contains it. The outer loop continues.' },
+      { q: 'for(int i=0;i<5;i++){if(i==3)continue; Console.Write(i);} — what prints?', opts: ['0 1 2 4','0 1 2 3 4','0 1 2','Error'], ans: 0, exp: 'When i==3, continue skips the print. So 0,1,2 print, 3 is skipped, 4 prints.' }
+    ],
+    challenges: [
+      { title:'Skip Multiples', difficulty:'easy', desc:'Loop from 1 to 20. Use continue to skip multiples of 3. Use break to stop when you reach 17. Print remaining numbers.', hint:'for(int i = 1; i <= 20; i++) {\n    if (i == 17) break;\n    if (i % 3 == 0) continue;\n    Console.Write(i + " ");\n}', check: (v) => v.includes('break') && v.includes('continue') }
+    ]
+  },
+  {
+    id: 'arrays', num: 12, name: 'Arrays',
+    theory: {
+      summary: 'Arrays store multiple values of the same type in a fixed-size, ordered collection. C# arrays are zero-indexed.',
+      keyPoints: ['Fixed size — declare with size or initializer', 'Zero-indexed: first element is arr[0]', 'arr.Length gives element count', 'Multi-dimensional arrays: int[,] matrix = new int[3,3]'],
+      code: `<span class="cm">// Declaration and initialization</span>
+<span class="ty">int</span>[] scores <span class="op">=</span> <span class="kw">new</span> <span class="ty">int</span>[<span class="num">5</span>];          <span class="cm">// size 5, all zeros</span>
+<span class="ty">string</span>[] names <span class="op">=</span> { <span class="str">"Alice"</span>, <span class="str">"Bob"</span>, <span class="str">"Charlie"</span> };
+
+<span class="cm">// Access elements</span>
+scores[<span class="num">0</span>] <span class="op">=</span> <span class="num">90</span>;
+scores[<span class="num">1</span>] <span class="op">=</span> <span class="num">85</span>;
+Console.<span class="fn">WriteLine</span>(names[<span class="num">1</span>]);   <span class="cm">// Bob</span>
+Console.<span class="fn">WriteLine</span>(names.<span class="fn">Length</span>); <span class="cm">// 3</span>
+
+<span class="cm">// Sort and reverse</span>
+Array.<span class="fn">Sort</span>(scores);
+Array.<span class="fn">Reverse</span>(scores);
+
+<span class="cm">// 2D array</span>
+<span class="ty">int</span>[,] matrix <span class="op">=</span> { {<span class="num">1</span>,<span class="num">2</span>}, {<span class="num">3</span>,<span class="num">4</span>}, {<span class="num">5</span>,<span class="num">6</span>} };
+Console.<span class="fn">WriteLine</span>(matrix[<span class="num">1</span>,<span class="num">0</span>]);  <span class="cm">// 3</span>
+
+<span class="cm">// Iterate with foreach</span>
+<span class="kw">foreach</span> (<span class="ty">string</span> name <span class="kw">in</span> names)
+    Console.<span class="fn">WriteLine</span>(name);
+
+<span class="cm">// Array methods</span>
+Console.<span class="fn">WriteLine</span>(Array.<span class="fn">IndexOf</span>(names, <span class="str">"Bob"</span>)); <span class="cm">// 1</span>`
+    },
+    quiz: [
+      { q: 'What index does the first element of an array have?', opts: ['1','-1','0','Depends on declaration'], ans: 2, exp: 'Arrays in C# are zero-indexed. The first element is at index 0, last at Length-1.' },
+      { q: 'What happens if you access arr[arr.Length]?', opts: ['Returns last element','Returns null','IndexOutOfRangeException','Returns 0'], ans: 2, exp: 'arr.Length is one more than the last valid index. Accessing it throws IndexOutOfRangeException.' },
+      { q: 'How do you declare a 2D array of ints with 3 rows and 4 cols?', opts: ['int[3][4] arr','int[][] arr = new int[3][4]','int[,] arr = new int[3,4]','int[3,4] arr'], ans: 2, exp: 'C# 2D arrays use [,] syntax. new int[rows, columns] allocates a true 2D rectangular array.' }
+    ],
+    challenges: [
+      { title:'Array Statistics', difficulty:'medium', desc:'Create int[] nums = {5, 2, 8, 1, 9, 3}. Find and print: the sum, the max value, and the min value using a loop (no LINQ).', hint:'int[] nums = {5, 2, 8, 1, 9, 3};\nint sum = 0, max = nums[0], min = nums[0];\nforeach(int n in nums) {\n    sum += n;\n    if(n > max) max = n;\n    if(n < min) min = n;\n}\nConsole.WriteLine($"Sum:{sum} Max:{max} Min:{min}");', check: (v) => v.includes('sum') && v.includes('max') && v.includes('min') }
+    ]
+  },
+  {
+    id: 'methods', num: 13, name: 'Methods',
+    theory: {
+      summary: 'Methods are reusable blocks of code that perform specific tasks. They help with code organization, reusability, and readability. Every C# program starts with the Main method.',
+      keyPoints: ['Syntax: returnType MethodName(parameters) { }', 'void means no return value', 'Parameters pass data in; return sends data out', 'Method overloading: same name, different parameters'],
+      code: `<span class="cm">// Basic method</span>
+<span class="kw">static</span> <span class="ty">void</span> <span class="fn">Greet</span>(<span class="ty">string</span> name) {
+    Console.<span class="fn">WriteLine</span>(<span class="str">$"Hello, {name}!"</span>);
+}
+
+<span class="cm">// Method with return value</span>
+<span class="kw">static</span> <span class="ty">int</span> <span class="fn">Add</span>(<span class="ty">int</span> a, <span class="ty">int</span> b) {
+    <span class="kw">return</span> a <span class="op">+</span> b;
+}
+
+<span class="cm">// Method overloading</span>
+<span class="kw">static</span> <span class="ty">double</span> <span class="fn">Add</span>(<span class="ty">double</span> a, <span class="ty">double</span> b) {
+    <span class="kw">return</span> a <span class="op">+</span> b;
+}
+
+<span class="cm">// Optional parameters</span>
+<span class="kw">static</span> <span class="ty">void</span> <span class="fn">PrintLine</span>(<span class="ty">string</span> msg, <span class="ty">int</span> times <span class="op">=</span> <span class="num">1</span>) {
+    <span class="kw">for</span> (<span class="ty">int</span> i <span class="op">=</span> <span class="num">0</span>; i <span class="op"><</span> times; i<span class="op">++</span>)
+        Console.<span class="fn">WriteLine</span>(msg);
+}
+
+<span class="cm">// Calling methods</span>
+<span class="fn">Greet</span>(<span class="str">"Vishn"</span>);
+<span class="ty">int</span> result <span class="op">=</span> <span class="fn">Add</span>(<span class="num">3</span>, <span class="num">4</span>);   <span class="cm">// 7</span>
+<span class="fn">PrintLine</span>(<span class="str">"C#"</span>, <span class="num">3</span>);      <span class="cm">// prints 3 times</span>`
+    },
+    quiz: [
+      { q: 'What return type do you use for a method that returns nothing?', opts: ['null','empty','void','object'], ans: 2, exp: 'void indicates the method performs actions but does not return any value to the caller.' },
+      { q: 'What is method overloading?', opts: ['Calling a method twice','Multiple methods with same name but different parameters','Override in subclass','Using optional parameters'], ans: 1, exp: 'Method overloading allows multiple methods with the same name but different parameter lists. C# selects the best match.' },
+      { q: 'What keyword returns a value from a method?', opts: ['output','yield','send','return'], ans: 3, exp: 'The return keyword sends a value back to the caller and exits the method immediately.' }
+    ],
+    challenges: [
+      { title:'Calculator Methods', difficulty:'medium', desc:'Write methods Add, Subtract, Multiply, Divide (all take two ints, return double). Call each and print results. Handle division by zero.', hint:'static double Add(int a, int b) => a + b;\nstatic double Subtract(int a, int b) => a - b;\nstatic double Multiply(int a, int b) => a * b;\nstatic double Divide(int a, int b) => b == 0 ? 0 : (double)a / b;', check: (v) => (v.match(/static/g)||[]).length >= 3 && v.includes('return') }
+    ]
+  },
+  {
+    id: 'exception', num: 14, name: 'Exception Handling',
+    theory: {
+      summary: 'Exceptions are runtime errors. C# uses try-catch-finally blocks to handle them gracefully instead of crashing.',
+      keyPoints: ['try: code that might throw an exception', 'catch: handles specific exception types', 'finally: always runs (cleanup code)', 'throw: manually trigger an exception'],
+      code: `<span class="kw">try</span> {
+    <span class="ty">int</span> x <span class="op">=</span> <span class="num">10</span>;
+    <span class="ty">int</span> y <span class="op">=</span> <span class="num">0</span>;
+    <span class="ty">int</span> result <span class="op">=</span> x <span class="op">/</span> y;   <span class="cm">// DivideByZeroException!</span>
+}
+<span class="kw">catch</span> (<span class="ty">DivideByZeroException</span> ex) {
+    Console.<span class="fn">WriteLine</span>(<span class="str">$"Cannot divide by zero: {ex.Message}"</span>);
+}
+<span class="kw">catch</span> (<span class="ty">Exception</span> ex) {  <span class="cm">// catch-all</span>
+    Console.<span class="fn">WriteLine</span>(<span class="str">$"Error: {ex.Message}"</span>);
+}
+<span class="kw">finally</span> {
+    Console.<span class="fn">WriteLine</span>(<span class="str">"This always runs!"</span>);
+}
+
+<span class="cm">// Throwing exceptions</span>
+<span class="kw">static</span> <span class="ty">void</span> <span class="fn">ValidateAge</span>(<span class="ty">int</span> age) {
+    <span class="kw">if</span> (age <span class="op"><</span> <span class="num">0</span>)
+        <span class="kw">throw</span> <span class="kw">new</span> <span class="ty">ArgumentException</span>(<span class="str">"Age cannot be negative"</span>);
+}
+
+<span class="cm">// Custom exception</span>
+<span class="kw">class</span> <span class="ty">InsufficientFundsException</span> : <span class="ty">Exception</span> {
+    <span class="kw">public</span> <span class="ty">InsufficientFundsException</span>(<span class="ty">string</span> msg) : <span class="kw">base</span>(msg) { }
+}`
+    },
+    quiz: [
+      { q: 'What block always executes whether or not an exception occurs?', opts: ['try','catch','finally','throw'], ans: 2, exp: 'finally always runs — perfect for cleanup like closing files or database connections.' },
+      { q: 'What is the base class of all C# exceptions?', opts: ['RuntimeException','Error','Exception','BaseException'], ans: 2, exp: 'System.Exception is the base class. All exceptions inherit from it.' },
+      { q: 'Which catch block should come first?', opts: ['The most general (Exception)','The most specific','Either order works','The one with finally'], ans: 1, exp: 'More specific exceptions must come first. If Exception is first, it catches everything and specific handlers are never reached.' }
+    ],
+    challenges: [
+      { title:'Safe Division', difficulty:'medium', desc:'Write a method SafeDivide(int a, int b) that uses try-catch to handle DivideByZeroException and returns 0 if division fails. Test with b=0 and b=5.', hint:'static double SafeDivide(int a, int b) {\n    try { return (double)a / b; }\n    catch (DivideByZeroException) { return 0; }\n    finally { Console.WriteLine("Division attempted"); }\n}', check: (v) => v.includes('try') && v.includes('catch') && v.includes('DivideByZero') }
+    ]
+  },
+  {
+    id: 'filehandling', num: 15, name: 'File Handling',
+    theory: {
+      summary: 'C# provides the System.IO namespace for working with files: reading, writing, appending, and deleting files on disk.',
+      keyPoints: ['File.WriteAllText/ReadAllText — simple one-liners', 'StreamWriter/StreamReader — efficient for large files', 'Always use using statement to auto-close file handles', 'Check File.Exists() before reading'],
+      code: `<span class="kw">using</span> System.IO;
+
+<span class="cm">// Write to file (creates or overwrites)</span>
+File.<span class="fn">WriteAllText</span>(<span class="str">"data.txt"</span>, <span class="str">"Hello, C#!"</span>);
+
+<span class="cm">// Append to file</span>
+File.<span class="fn">AppendAllText</span>(<span class="str">"data.txt"</span>, <span class="str">"\nNew line"</span>);
+
+<span class="cm">// Read entire file</span>
+<span class="ty">string</span> content <span class="op">=</span> File.<span class="fn">ReadAllText</span>(<span class="str">"data.txt"</span>);
+
+<span class="cm">// Read line by line</span>
+<span class="ty">string</span>[] lines <span class="op">=</span> File.<span class="fn">ReadAllLines</span>(<span class="str">"data.txt"</span>);
+
+<span class="cm">// StreamWriter (better for large files)</span>
+<span class="kw">using</span> (<span class="ty">StreamWriter</span> writer <span class="op">=</span> <span class="kw">new</span> <span class="ty">StreamWriter</span>(<span class="str">"log.txt"</span>)) {
+    writer.<span class="fn">WriteLine</span>(<span class="str">"Log entry 1"</span>);
+    writer.<span class="fn">WriteLine</span>(DateTime.Now);
+}  <span class="cm">// auto-closes here</span>
+
+<span class="cm">// Check existence before reading</span>
+<span class="kw">if</span> (File.<span class="fn">Exists</span>(<span class="str">"data.txt"</span>)) {
+    <span class="ty">string</span> text <span class="op">=</span> File.<span class="fn">ReadAllText</span>(<span class="str">"data.txt"</span>);
+    Console.<span class="fn">WriteLine</span>(text);
+}
+
+File.<span class="fn">Delete</span>(<span class="str">"data.txt"</span>);  <span class="cm">// delete file</span>`
+    },
+    quiz: [
+      { q: 'Why use the "using" statement with StreamWriter?', opts: ['It is required syntax','It ensures the file is automatically closed','It improves read speed','It prevents exceptions'], ans: 1, exp: 'using implements IDisposable — when the block ends, Dispose() is called automatically, closing the file handle.' },
+      { q: 'What does File.AppendAllText do?', opts: ['Creates a new file','Adds to end of existing file without deleting content','Overwrites the file','Reads and prints the file'], ans: 1, exp: 'AppendAllText adds content to the end of the file. If the file does not exist, it creates one.' },
+      { q: 'Which method reads all lines into a string array?', opts: ['File.ReadAllText()','File.ReadLine()','File.ReadAllLines()','File.GetLines()'], ans: 2, exp: 'File.ReadAllLines() returns string[] where each element is one line of the file.' }
+    ],
+    challenges: [
+      { title:'File Logger', difficulty:'medium', desc:'Write code that: (1) writes "App started" to log.txt, (2) appends the current time, (3) checks if file exists, (4) reads and prints contents.', hint:'File.WriteAllText("log.txt", "App started\\n");\nFile.AppendAllText("log.txt", DateTime.Now.ToString());\nif (File.Exists("log.txt"))\n    Console.WriteLine(File.ReadAllText("log.txt"));', check: (v) => v.includes('WriteAllText') && v.includes('AppendAllText') && v.includes('Exists') }
+    ]
+  },
+  {
+    id: 'oop', num: 16, name: 'OOP',
+    theory: {
+      summary: 'Object-Oriented Programming (OOP) organizes code around objects that combine data and behavior. C# has four OOP pillars: Encapsulation, Inheritance, Polymorphism, Abstraction.',
+      keyPoints: ['Encapsulation: hiding data with private fields and public methods', 'Inheritance: child class reuses parent class code', 'Polymorphism: one interface, multiple implementations', 'Abstraction: showing only what is necessary'],
+      code: `<span class="cm">// OOP Pillars in one example</span>
+
+<span class="cm">// Abstraction — abstract class defines contract</span>
+<span class="kw">abstract class</span> <span class="ty">Animal</span> {
+    <span class="kw">public</span> <span class="ty">string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+    <span class="kw">public abstract</span> <span class="ty">void</span> <span class="fn">Speak</span>();  <span class="cm">// must override</span>
+    <span class="kw">public</span> <span class="ty">void</span> <span class="fn">Breathe</span>() <span class="op">=></span> Console.<span class="fn">WriteLine</span>(<span class="str">"Breathing..."</span>);
+}
+
+<span class="cm">// Inheritance + Polymorphism</span>
+<span class="kw">class</span> <span class="ty">Dog</span> : <span class="ty">Animal</span> {
+    <span class="kw">public override</span> <span class="ty">void</span> <span class="fn">Speak</span>() <span class="op">=></span> Console.<span class="fn">WriteLine</span>(<span class="str">"Woof!"</span>);
+}
+
+<span class="kw">class</span> <span class="ty">Cat</span> : <span class="ty">Animal</span> {
+    <span class="kw">public override</span> <span class="ty">void</span> <span class="fn">Speak</span>() <span class="op">=></span> Console.<span class="fn">WriteLine</span>(<span class="str">"Meow!"</span>);
+}
+
+<span class="cm">// Polymorphic usage</span>
+<span class="ty">Animal</span>[] animals <span class="op">=</span> { <span class="kw">new</span> <span class="ty">Dog</span>(), <span class="kw">new</span> <span class="ty">Cat</span>() };
+<span class="kw">foreach</span> (<span class="ty">Animal</span> a <span class="kw">in</span> animals)
+    a.<span class="fn">Speak</span>();  <span class="cm">// Woof! then Meow!</span>`
+    },
+    quiz: [
+      { q: 'Which OOP pillar is about hiding implementation details?', opts: ['Inheritance','Polymorphism','Abstraction','Encapsulation'], ans: 3, exp: 'Encapsulation hides internal data using access modifiers (private fields, public properties/methods).' },
+      { q: 'What is polymorphism?', opts: ['Multiple inheritance','Creating objects','One interface, multiple implementations','Hiding data'], ans: 2, exp: 'Polymorphism allows objects of different classes to be treated as the same base type, each with its own behavior.' },
+      { q: 'Can you instantiate an abstract class?', opts: ['Yes','No','Only with new keyword','Only inside its own assembly'], ans: 1, exp: 'Abstract classes cannot be instantiated directly — they must be subclassed.' }
+    ],
+    challenges: [
+      { title:'Shape Hierarchy', difficulty:'hard', desc:'Create abstract class Shape with abstract method Area(). Create Circle (radius) and Rectangle (width, height) that inherit Shape and implement Area(). Create one of each and print areas.', hint:'abstract class Shape { public abstract double Area(); }\nclass Circle : Shape {\n    double r;\n    public Circle(double r) { this.r = r; }\n    public override double Area() => Math.PI * r * r;\n}\nclass Rectangle : Shape {\n    double w, h;\n    public Rectangle(double w, double h) { this.w=w; this.h=h; }\n    public override double Area() => w * h;\n}', check: (v) => v.includes('abstract') && v.includes('override') && v.includes('Area') }
+    ]
+  },
+  {
+    id: 'classes', num: 17, name: 'Classes & Objects',
+    theory: {
+      summary: 'A class is a blueprint; an object is an instance. Classes bundle data (fields/properties) and behavior (methods) together.',
+      keyPoints: ['Class defines structure; object is the created instance', 'new keyword creates an object (calls constructor)', 'Fields store state; methods define behavior', 'static members belong to the class, not instances'],
+      code: `<span class="kw">class</span> <span class="ty">Car</span> {
+    <span class="cm">// Fields (private — encapsulation)</span>
+    <span class="kw">private</span> <span class="ty">string</span> _brand;
+    <span class="kw">private</span> <span class="ty">int</span> _speed;
+
+    <span class="cm">// Constructor</span>
+    <span class="kw">public</span> <span class="ty">Car</span>(<span class="ty">string</span> brand) {
+        _brand <span class="op">=</span> brand;
+        _speed <span class="op">=</span> <span class="num">0</span>;
+    }
+
+    <span class="cm">// Methods (public behavior)</span>
+    <span class="kw">public</span> <span class="ty">void</span> <span class="fn">Accelerate</span>(<span class="ty">int</span> amount) <span class="op">=></span> _speed <span class="op">+=</span> amount;
+    <span class="kw">public</span> <span class="ty">void</span> <span class="fn">Brake</span>() <span class="op">=></span> _speed <span class="op">=</span> Math.<span class="fn">Max</span>(<span class="num">0</span>, _speed <span class="op">-</span> <span class="num">10</span>);
+    
+    <span class="kw">public</span> <span class="ty">void</span> <span class="fn">PrintStatus</span>() <span class="op">=></span>
+        Console.<span class="fn">WriteLine</span>(<span class="str">$"{_brand} going {_speed} km/h"</span>);
+    
+    <span class="cm">// Static member — shared across all instances</span>
+    <span class="kw">public static</span> <span class="ty">int</span> TotalCars { <span class="kw">get</span>; <span class="kw">private set</span>; } <span class="op">=</span> <span class="num">0</span>;
+}
+
+<span class="cm">// Creating objects</span>
+<span class="ty">Car</span> myCar <span class="op">=</span> <span class="kw">new</span> <span class="ty">Car</span>(<span class="str">"Tesla"</span>);
+myCar.<span class="fn">Accelerate</span>(<span class="num">60</span>);
+myCar.<span class="fn">PrintStatus</span>();  <span class="cm">// Tesla going 60 km/h</span>`
+    },
+    quiz: [
+      { q: 'What keyword creates a new object?', opts: ['create','instantiate','new','object'], ans: 2, exp: 'The new keyword allocates memory, calls the constructor, and returns a reference to the new object.' },
+      { q: 'A static field in a class:', opts: ['Creates one per object','Is the default for all fields','Is shared across all instances','Cannot be modified'], ans: 2, exp: 'Static members belong to the class itself, not to any instance. One copy exists regardless of how many objects are created.' },
+      { q: 'What is the difference between a class and an object?', opts: ['They are the same','Class is blueprint, object is instance','Object is blueprint, class is instance','Class is faster'], ans: 1, exp: 'A class is a blueprint/template. An object is a concrete instance created from that blueprint.' }
+    ],
+    challenges: [
+      { title:'Bank Account', difficulty:'hard', desc:'Create a BankAccount class with private decimal _balance, a Deposit(decimal) and Withdraw(decimal) method (prevent negative balance), and a GetBalance() method. Test it.', hint:'class BankAccount {\n    private decimal _balance = 0;\n    public void Deposit(decimal a) { if(a>0) _balance += a; }\n    public void Withdraw(decimal a) { if(a <= _balance) _balance -= a; else Console.WriteLine("Insufficient!"); }\n    public decimal GetBalance() => _balance;\n}', check: (v) => v.includes('class') && v.includes('private') && v.includes('Deposit') && v.includes('Withdraw') }
+    ]
+  },
+  {
+    id: 'constructors', num: 18, name: 'Constructors',
+    theory: {
+      summary: 'A constructor is a special method called automatically when an object is created. It initializes the object\'s state. Constructors have the same name as the class and no return type.',
+      keyPoints: ['Default constructor: no parameters', 'Parameterized constructor: sets initial state', 'Constructor overloading: multiple with different params', 'this() calls another constructor in the same class'],
+      code: `<span class="kw">class</span> <span class="ty">Person</span> {
+    <span class="kw">public</span> <span class="ty">string</span> Name;
+    <span class="kw">public</span> <span class="ty">int</span> Age;
+    <span class="kw">public</span> <span class="ty">string</span> City;
+
+    <span class="cm">// Default constructor</span>
+    <span class="kw">public</span> <span class="ty">Person</span>() : <span class="kw">this</span>(<span class="str">"Unknown"</span>, <span class="num">0</span>) { }
+
+    <span class="cm">// Parameterized constructor</span>
+    <span class="kw">public</span> <span class="ty">Person</span>(<span class="ty">string</span> name, <span class="ty">int</span> age) {
+        Name <span class="op">=</span> name;
+        Age <span class="op">=</span> age;
+        City <span class="op">=</span> <span class="str">"Unknown"</span>;
+    }
+
+    <span class="cm">// Full constructor — chained</span>
+    <span class="kw">public</span> <span class="ty">Person</span>(<span class="ty">string</span> name, <span class="ty">int</span> age, <span class="ty">string</span> city) 
+        : <span class="kw">this</span>(name, age) {
+        City <span class="op">=</span> city;
+    }
+
+    <span class="kw">public override</span> <span class="ty">string</span> <span class="fn">ToString</span>() <span class="op">=></span>
+        <span class="str">$"{Name}, {Age}, {City}"</span>;
+}
+
+<span class="cm">// Usage</span>
+<span class="ty">Person</span> p1 <span class="op">=</span> <span class="kw">new</span> <span class="ty">Person</span>();
+<span class="ty">Person</span> p2 <span class="op">=</span> <span class="kw">new</span> <span class="ty">Person</span>(<span class="str">"Alice"</span>, <span class="num">30</span>, <span class="str">"Delhi"</span>);
+Console.<span class="fn">WriteLine</span>(p2);  <span class="cm">// Alice, 30, Delhi</span>`
+    },
+    quiz: [
+      { q: 'What is the return type of a constructor?', opts: ['void','object','The class type','None — constructors have no return type'], ans: 3, exp: 'Constructors never have a return type — not even void. They are not methods; they are initializers.' },
+      { q: 'What does "this()" do inside a constructor?', opts: ['Refers to current object','Calls another constructor in same class','Calls parent constructor','Creates a copy'], ans: 1, exp: 'this() is constructor chaining — it calls another constructor in the same class, reducing code duplication.' },
+      { q: 'If you define no constructor, what does C# provide?', opts: ['Nothing','A compile error','A default parameterless constructor','A static constructor'], ans: 2, exp: 'C# automatically provides a default parameterless constructor that initializes all fields to defaults. It disappears once you define any constructor.' }
+    ],
+    challenges: [
+      { title:'Student Constructor', difficulty:'medium', desc:'Create a Student class with Name, Grade, and School. Write 3 constructors: one with only Name, one with Name+Grade, one with all three. Create one object of each.', hint:'class Student {\n    public string Name, School;\n    public int Grade;\n    public Student(string n) : this(n, 0) {}\n    public Student(string n, int g) : this(n, g, "Default") {}\n    public Student(string n, int g, string s) { Name=n; Grade=g; School=s; }\n}', check: (v) => (v.match(/public Student/g)||[]).length >= 2 }
+    ]
+  },
+  {
+    id: 'accessmodifiers', num: 19, name: 'Access Modifiers',
+    theory: {
+      summary: 'Access modifiers control the visibility of classes, methods, and fields. They are the foundation of encapsulation in C#.',
+      keyPoints: ['public: accessible everywhere', 'private: only within the same class (default for members)', 'protected: same class and derived classes', 'internal: same assembly/project only', 'protected internal: same assembly OR derived class'],
+      code: `<span class="kw">class</span> <span class="ty">BankAccount</span> {
+    <span class="kw">private</span> <span class="ty">decimal</span> _balance;   <span class="cm">// only this class</span>
+    <span class="kw">protected</span> <span class="ty">string</span> _owner;   <span class="cm">// this + subclasses</span>
+    <span class="kw">public</span> <span class="ty">string</span> AccountNo;   <span class="cm">// everyone</span>
+    <span class="kw">internal</span> <span class="ty">string</span> BranchCode; <span class="cm">// same project</span>
+
+    <span class="kw">public</span> <span class="ty">decimal</span> <span class="fn">GetBalance</span>() <span class="op">=></span> _balance;  <span class="cm">// public getter</span>
+    <span class="kw">private</span> <span class="ty">void</span> <span class="fn">AuditLog</span>() { }  <span class="cm">// internal only</span>
+}
+
+<span class="kw">class</span> <span class="ty">SavingsAccount</span> : <span class="ty">BankAccount</span> {
+    <span class="kw">void</span> <span class="fn">Test</span>() {
+        <span class="cm">// _balance → ❌ private, not accessible</span>
+        <span class="cm">// _owner → ✅ protected, accessible</span>
+        <span class="cm">// AccountNo → ✅ public, accessible</span>
+    }
+}
+
+<span class="cm">// Sealed class — cannot be inherited</span>
+<span class="kw">sealed class</span> <span class="ty">FinalClass</span> { }`
+    },
+    quiz: [
+      { q: 'What is the default access modifier for class members?', opts: ['public','protected','internal','private'], ans: 3, exp: 'Class members (fields, methods) default to private if no modifier is specified.' },
+      { q: 'Which modifier allows access from derived classes only?', opts: ['public','private','protected','internal'], ans: 2, exp: 'protected allows access within the same class AND any class that inherits from it.' },
+      { q: 'What does internal mean?', opts: ['Cannot be changed','Only within the method','Accessible only within the same project/assembly','Same as protected'], ans: 2, exp: 'internal restricts access to the same assembly (.dll or .exe). Other projects cannot access it.' }
+    ],
+    challenges: [
+      { title:'Encapsulated Product', difficulty:'medium', desc:'Create a Product class with private fields _name and _price. Use public properties with getters. Add a private method Validate() that ensures price > 0. Expose a public SetPrice(decimal p) that calls Validate.', hint:'class Product {\n    private string _name;\n    private decimal _price;\n    public string Name => _name;\n    public decimal Price => _price;\n    private bool Validate(decimal p) => p > 0;\n    public void SetPrice(decimal p) { if(Validate(p)) _price = p; }\n}', check: (v) => v.includes('private') && v.includes('public') && v.includes('Validate') }
+    ]
+  },
+  {
+    id: 'properties', num: 20, name: 'Properties',
+    theory: {
+      summary: 'Properties are a C# feature that look like public fields but provide controlled access via get and set accessors. They combine the safety of methods with the simplicity of field access.',
+      keyPoints: ['{ get; set; } — auto-implemented property', '{ get; } — read-only property', 'Can add logic in get/set (validation, computation)', 'Expression-bodied: public string Name => _name;'],
+      code: `<span class="kw">class</span> <span class="ty">Employee</span> {
+    <span class="kw">private</span> <span class="ty">string</span> _name;
+    <span class="kw">private</span> <span class="ty">decimal</span> _salary;
+
+    <span class="cm">// Auto-implemented property (simplest form)</span>
+    <span class="kw">public</span> <span class="ty">int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    <span class="cm">// Property with validation in setter</span>
+    <span class="kw">public</span> <span class="ty">string</span> Name {
+        <span class="kw">get</span> <span class="op">=></span> _name;
+        <span class="kw">set</span> {
+            <span class="kw">if</span> (<span class="ty">string</span>.<span class="fn">IsNullOrEmpty</span>(<span class="kw">value</span>))
+                <span class="kw">throw</span> <span class="kw">new</span> <span class="ty">ArgumentException</span>(<span class="str">"Name required"</span>);
+            _name <span class="op">=</span> <span class="kw">value</span>;
+        }
+    }
+
+    <span class="cm">// Computed property (no backing field)</span>
+    <span class="kw">public</span> <span class="ty">decimal</span> AnnualSalary <span class="op">=></span> _salary <span class="op">*</span> <span class="num">12</span>;
+
+    <span class="cm">// Init-only (C# 9+)</span>
+    <span class="kw">public</span> <span class="ty">string</span> Department { <span class="kw">get</span>; <span class="kw">init</span>; }
+}
+
+<span class="ty">Employee</span> e <span class="op">=</span> <span class="kw">new</span>() { Id <span class="op">=</span> <span class="num">1</span>, Department <span class="op">=</span> <span class="str">"IT"</span> };
+e.Name <span class="op">=</span> <span class="str">"Vishn"</span>;
+Console.<span class="fn">WriteLine</span>(e.AnnualSalary);`
+    },
+    quiz: [
+      { q: 'What is { get; set; } called?', opts: ['Computed property','Auto-implemented property','Backing field','Field accessor'], ans: 1, exp: 'Auto-implemented properties let C# generate the backing field automatically — no need to write private fields.' },
+      { q: 'How do you make a read-only property?', opts: ['{ get; }','{ readonly get; }','private set;','readonly keyword'], ans: 0, exp: '{ get; } with no setter makes a read-only property. It can only be set in the constructor.' },
+      { q: 'What keyword refers to the incoming value in a setter?', opts: ['input','incoming','val','value'], ans: 3, exp: 'Inside a set accessor, the "value" keyword holds the value being assigned to the property.' }
+    ],
+    challenges: [
+      { title:'Temperature Converter', difficulty:'medium', desc:'Create a Temperature class with private double _celsius. Add a Celsius property with validation (must be > -273.15). Add a read-only Fahrenheit computed property.', hint:'class Temperature {\n    private double _c;\n    public double Celsius {\n        get => _c;\n        set { if(value < -273.15) throw new Exception("Below abs zero!"); _c = value; }\n    }\n    public double Fahrenheit => _c * 9/5 + 32;\n}', check: (v) => v.includes('get') && v.includes('set') && v.includes('Fahrenheit') }
+    ]
+  },
+  {
+    id: 'inheritance', num: 21, name: 'Inheritance',
+    theory: {
+      summary: 'Inheritance allows a class (child) to reuse code from another class (parent). C# uses the colon (:) for inheritance. A class can only inherit from ONE class but multiple interfaces.',
+      keyPoints: ['Child class gets all public/protected members of parent', 'Use base keyword to call parent constructor or methods', 'override to replace parent method behavior', 'sealed prevents further inheritance'],
+      code: `<span class="kw">class</span> <span class="ty">Vehicle</span> {
+    <span class="kw">public</span> <span class="ty">string</span> Brand;
+    <span class="kw">public</span> <span class="ty">int</span> Speed;
+
+    <span class="kw">public</span> <span class="ty">Vehicle</span>(<span class="ty">string</span> brand) <span class="op">=></span> Brand <span class="op">=</span> brand;
+
+    <span class="kw">public virtual</span> <span class="ty">void</span> <span class="fn">Move</span>() <span class="op">=></span>
+        Console.<span class="fn">WriteLine</span>(<span class="str">$"{Brand} moving at {Speed} km/h"</span>);
+}
+
+<span class="kw">class</span> <span class="ty">Car</span> : <span class="ty">Vehicle</span> {
+    <span class="kw">public</span> <span class="ty">int</span> Doors;
+
+    <span class="kw">public</span> <span class="ty">Car</span>(<span class="ty">string</span> brand, <span class="ty">int</span> doors) 
+        : <span class="kw">base</span>(brand) {       <span class="cm">// call parent ctor</span>
+        Doors <span class="op">=</span> doors;
+    }
+
+    <span class="kw">public override</span> <span class="ty">void</span> <span class="fn">Move</span>() {
+        <span class="kw">base</span>.<span class="fn">Move</span>();            <span class="cm">// call parent method</span>
+        Console.<span class="fn">WriteLine</span>(<span class="str">"(driving on road)"</span>);
+    }
+}
+
+<span class="ty">Car</span> car <span class="op">=</span> <span class="kw">new</span> <span class="ty">Car</span>(<span class="str">"Toyota"</span>, <span class="num">4</span>);
+car.Speed <span class="op">=</span> <span class="num">80</span>;
+car.<span class="fn">Move</span>();`
+    },
+    quiz: [
+      { q: 'How many classes can a C# class inherit from?', opts: ['Unlimited','2','1 class, unlimited interfaces','Only from abstract classes'], ans: 2, exp: 'C# supports single class inheritance only. But a class can implement multiple interfaces.' },
+      { q: 'What keyword calls the parent class constructor?', opts: ['parent','super','base','this'], ans: 2, exp: 'base() calls the parent constructor, base.Method() calls a parent method.' },
+      { q: 'What does "virtual" mean on a method?', opts: ['Cannot be overridden','Can be overridden by child classes','Is abstract','Is static'], ans: 1, exp: 'virtual marks a method as overridable. Child classes use "override" to provide their own implementation.' }
+    ],
+    challenges: [
+      { title:'Employee Hierarchy', difficulty:'hard', desc:'Create Employee base class (Name, Salary, virtual GetPay()). Create Manager that inherits Employee, adds Bonus, overrides GetPay() to return Salary + Bonus. Create one of each and print pay.', hint:'class Employee {\n    public string Name; public decimal Salary;\n    public Employee(string n, decimal s){Name=n;Salary=s;}\n    public virtual decimal GetPay() => Salary;\n}\nclass Manager : Employee {\n    public decimal Bonus;\n    public Manager(string n, decimal s, decimal b) : base(n,s) { Bonus=b; }\n    public override decimal GetPay() => base.GetPay() + Bonus;\n}', check: (v) => v.includes('virtual') && v.includes('override') && v.includes('base') }
+    ]
+  },
+  {
+    id: 'interface', num: 22, name: 'Interface',
+    theory: {
+      summary: 'An interface defines a contract — a set of methods/properties that implementing classes must provide. Unlike abstract classes, interfaces have no state. A class can implement multiple interfaces.',
+      keyPoints: ['Interface members are public by default', 'Classes that implement must provide all members', 'Supports multiple implementation (unlike inheritance)', 'Use interfaces for dependency injection and testing'],
+      code: `<span class="cm">// Define interfaces</span>
+<span class="kw">interface</span> <span class="ty">IShape</span> {
+    <span class="ty">double</span> <span class="fn">Area</span>();
+    <span class="ty">double</span> <span class="fn">Perimeter</span>();
+    <span class="ty">string</span> Name { <span class="kw">get</span>; }
+}
+
+<span class="kw">interface</span> <span class="ty">IDrawable</span> {
+    <span class="ty">void</span> <span class="fn">Draw</span>();
+}
+
+<span class="cm">// Implement multiple interfaces</span>
+<span class="kw">class</span> <span class="ty">Circle</span> : <span class="ty">IShape</span>, <span class="ty">IDrawable</span> {
+    <span class="kw">private</span> <span class="ty">double</span> _r;
+    <span class="kw">public</span> <span class="ty">Circle</span>(<span class="ty">double</span> r) <span class="op">=></span> _r <span class="op">=</span> r;
+
+    <span class="kw">public</span> <span class="ty">double</span> <span class="fn">Area</span>() <span class="op">=></span> Math.PI <span class="op">*</span> _r <span class="op">*</span> _r;
+    <span class="kw">public</span> <span class="ty">double</span> <span class="fn">Perimeter</span>() <span class="op">=></span> <span class="num">2</span> <span class="op">*</span> Math.PI <span class="op">*</span> _r;
+    <span class="kw">public</span> <span class="ty">string</span> Name <span class="op">=></span> <span class="str">"Circle"</span>;
+    <span class="kw">public</span> <span class="ty">void</span> <span class="fn">Draw</span>() <span class="op">=></span> Console.<span class="fn">WriteLine</span>(<span class="str">"Drawing ○"</span>);
+}
+
+<span class="cm">// Use interface as type</span>
+<span class="ty">IShape</span> shape <span class="op">=</span> <span class="kw">new</span> <span class="ty">Circle</span>(<span class="num">5</span>);
+Console.<span class="fn">WriteLine</span>(<span class="str">$"Area: {shape.<span class="fn">Area</span>():F2}"</span>);`
+    },
+    quiz: [
+      { q: 'What can a class implement?', opts: ['One class only','Multiple interfaces only','One class and multiple interfaces','Unlimited classes'], ans: 2, exp: 'A class inherits from one class but can implement as many interfaces as needed.' },
+      { q: 'Can an interface have fields?', opts: ['Yes','No — only methods and properties','Only static fields','Only constants'], ans: 1, exp: 'Interfaces cannot have fields (state). They can have methods, properties, events, and indexers.' },
+      { q: 'What access modifier are interface members by default?', opts: ['private','internal','protected','public'], ans: 3, exp: 'Interface members are implicitly public. You cannot specify access modifiers inside an interface.' }
+    ],
+    challenges: [
+      { title:'IAnimal Contract', difficulty:'medium', desc:'Define interface IAnimal with methods Speak() and Move(), and string Name property. Create classes Dog and Fish that implement IAnimal. Store both in IAnimal[] and call Speak() on each.', hint:'interface IAnimal { void Speak(); void Move(); string Name { get; } }\nclass Dog : IAnimal { public string Name => "Dog"; public void Speak() => Console.WriteLine("Woof"); public void Move() => Console.WriteLine("Running"); }\nclass Fish : IAnimal { public string Name => "Fish"; public void Speak() => Console.WriteLine("..."); public void Move() => Console.WriteLine("Swimming"); }', check: (v) => v.includes('interface') && v.includes('IAnimal') && (v.match(/class/g)||[]).length >= 2 }
+    ]
+  },
+  {
+    id: 'enum', num: 23, name: 'Enum',
+    theory: {
+      summary: 'Enums (enumerations) define a set of named constants. They improve code readability and type safety compared to using raw integers.',
+      keyPoints: ['enum values are integers by default (0,1,2...)', 'You can assign custom integer values', 'Use Enum.Parse/TryParse to convert strings', 'Flags attribute allows bitwise combinations'],
+      code: `<span class="cm">// Basic enum</span>
+<span class="kw">enum</span> <span class="ty">DayOfWeek</span> { Mon, Tue, Wed, Thu, Fri, Sat, Sun }
+
+<span class="cm">// Enum with custom values</span>
+<span class="kw">enum</span> <span class="ty">HttpStatus</span> {
+    OK <span class="op">=</span> <span class="num">200</span>,
+    NotFound <span class="op">=</span> <span class="num">404</span>,
+    ServerError <span class="op">=</span> <span class="num">500</span>
+}
+
+<span class="cm">// Using enums</span>
+<span class="ty">DayOfWeek</span> today <span class="op">=</span> <span class="ty">DayOfWeek</span>.Wed;
+Console.<span class="fn">WriteLine</span>(today);          <span class="cm">// Wed</span>
+Console.<span class="fn">WriteLine</span>((<span class="ty">int</span>)today);     <span class="cm">// 2</span>
+
+<span class="ty">HttpStatus</span> code <span class="op">=</span> <span class="ty">HttpStatus</span>.OK;
+Console.<span class="fn">WriteLine</span>((<span class="ty">int</span>)code);     <span class="cm">// 200</span>
+
+<span class="cm">// Flags enum (bitwise combinations)</span>
+[<span class="ty">Flags</span>]
+<span class="kw">enum</span> <span class="ty">Permissions</span> { None<span class="op">=</span><span class="num">0</span>, Read<span class="op">=</span><span class="num">1</span>, Write<span class="op">=</span><span class="num">2</span>, Delete<span class="op">=</span><span class="num">4</span> }
+
+<span class="ty">Permissions</span> user <span class="op">=</span> <span class="ty">Permissions</span>.Read <span class="op">|</span> <span class="ty">Permissions</span>.Write;
+Console.<span class="fn">WriteLine</span>(user);  <span class="cm">// Read, Write</span>`
+    },
+    quiz: [
+      { q: 'What is the integer value of the first enum member by default?', opts: ['1','-1','0','Undefined'], ans: 2, exp: 'The first enum member defaults to 0, and subsequent members increment by 1 unless explicitly assigned.' },
+      { q: 'How do you get the integer value of an enum?', opts: ['enum.Value','(int)enumVar','enumVar.ToInt()','Convert(enumVar)'], ans: 1, exp: 'Cast to int: (int)enumValue gives the underlying integer value.' },
+      { q: 'What attribute allows combining enum values with bitwise OR?', opts: ['[Flags]','[Bitwise]','[Combinable]','[Enum]'], ans: 0, exp: '[Flags] attribute marks an enum for bitwise operations, allowing combined values like Read | Write.' }
+    ],
+    challenges: [
+      { title:'Traffic Light', difficulty:'easy', desc:'Define enum TrafficLight { Red, Yellow, Green }. Write a switch expression that returns "Stop", "Slow", "Go" for each. Test all three.', hint:'enum TrafficLight { Red, Yellow, Green }\nTrafficLight light = TrafficLight.Green;\nstring action = light switch {\n    TrafficLight.Red => "Stop",\n    TrafficLight.Yellow => "Slow",\n    TrafficLight.Green => "Go",\n    _ => "Unknown"\n};\nConsole.WriteLine(action);', check: (v) => v.includes('enum') && v.includes('switch') }
+    ]
+  },
+  {
+    id: 'model', num: 24, name: 'Model',
+    theory: {
+      summary: 'A Model (POCO - Plain Old CLR Object) is a class that represents data structure. Models are the "M" in MVC pattern and are widely used for data transfer, database mapping, and API responses.',
+      keyPoints: ['POCOs have only properties (no business logic)', 'Used with Entity Framework for database mapping', 'Data annotations validate model data', 'Records (C# 9+) are immutable value-like models'],
+      code: `<span class="kw">using</span> System.ComponentModel.DataAnnotations;
+
+<span class="cm">// POCO Model</span>
+<span class="kw">class</span> <span class="ty">Product</span> {
+    <span class="kw">public</span> <span class="ty">int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+    
+    [<span class="ty">Required</span>, <span class="ty">MaxLength</span>(<span class="num">100</span>)]
+    <span class="kw">public</span> <span class="ty">string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+    
+    [<span class="ty">Range</span>(<span class="num">0.01</span>, <span class="num">999999</span>)]
+    <span class="kw">public</span> <span class="ty">decimal</span> Price { <span class="kw">get</span>; <span class="kw">set</span>; }
+    
+    <span class="kw">public</span> <span class="ty">DateTime</span> CreatedAt { <span class="kw">get</span>; <span class="kw">set</span>; } <span class="op">=</span> DateTime.Now;
+    
+    <span class="kw">public</span> <span class="ty">List</span>&lt;<span class="ty">string</span>&gt; Tags { <span class="kw">get</span>; <span class="kw">set</span>; } <span class="op">=</span> <span class="kw">new</span>();
+}
+
+<span class="cm">// C# 9+ Record (immutable model)</span>
+<span class="kw">record</span> <span class="ty">UserDto</span>(<span class="ty">int</span> Id, <span class="ty">string</span> Name, <span class="ty">string</span> Email);
+
+<span class="cm">// Usage</span>
+<span class="ty">Product</span> p <span class="op">=</span> <span class="kw">new</span>() { Id <span class="op">=</span> <span class="num">1</span>, Name <span class="op">=</span> <span class="str">"Laptop"</span>, Price <span class="op">=</span> <span class="num">999.99m</span> };
+<span class="ty">UserDto</span> u <span class="op">=</span> <span class="kw">new</span>(<span class="num">1</span>, <span class="str">"Alice"</span>, <span class="str">"alice@email.com"</span>);
+Console.<span class="fn">WriteLine</span>(u);  <span class="cm">// UserDto { Id=1, Name=Alice, ... }</span>`
+    },
+    quiz: [
+      { q: 'What does POCO stand for?', opts: ['Plain Old C# Object','Primary Object Class','Plain Old CLR Object','Primary CLR Object'], ans: 2, exp: 'POCO = Plain Old CLR Object. A simple class with properties, no inheritance from framework classes.' },
+      { q: 'What are C# Records (C# 9+)?', opts: ['Abstract classes','Immutable reference types with value-equality','Mutable classes with events','Database models only'], ans: 1, exp: 'Records are immutable reference types with built-in value equality, ToString(), and deconstruction.' },
+      { q: '[Required] annotation does what?', opts: ['Makes property private','Marks property as mandatory for validation','Adds a database constraint automatically','Makes it non-nullable'], ans: 1, exp: '[Required] is a data annotation that marks a property as mandatory for model validation (e.g., in ASP.NET).' }
+    ],
+    challenges: [
+      { title:'Create a User Model', difficulty:'medium', desc:'Create a User class with: int Id, string Username (required), string Email, DateTime RegisteredAt (default = now), bool IsActive (default = true). Create two instances with different data.', hint:'class User {\n    public int Id { get; set; }\n    public string Username { get; set; }\n    public string Email { get; set; }\n    public DateTime RegisteredAt { get; set; } = DateTime.Now;\n    public bool IsActive { get; set; } = true;\n}', check: (v) => v.includes('DateTime') && v.includes('bool') && v.includes('get') && v.includes('set') }
+    ]
+  },
+  {
+    id: 'references', num: 25, name: 'References & Next Steps',
+    theory: {
+      summary: 'You have covered all 25 C# fundamentals! Here are the key references and what to study next to advance your career.',
+      keyPoints: ['W3Schools C#: https://www.w3schools.com/cs/index.php (your lead\'s reference)', 'Microsoft Docs: https://learn.microsoft.com/en-us/dotnet/csharp/', 'Next: LINQ, Async/Await, Generics, Collections, ASP.NET Core', 'Practice: Build a console app — Student Management System'],
+      code: `<span class="cm">// What to learn next!</span>
+
+<span class="cm">// 1. LINQ — query collections like SQL</span>
+<span class="ty">int</span>[] nums <span class="op">=</span> {<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">5</span>};
+<span class="kw">var</span> evens <span class="op">=</span> nums.<span class="fn">Where</span>(n <span class="op">=></span> n <span class="op">%</span> <span class="num">2</span> <span class="op">==</span> <span class="num">0</span>).<span class="fn">ToList</span>();
+
+<span class="cm">// 2. Async/Await — non-blocking code</span>
+<span class="kw">async</span> <span class="ty">Task</span>&lt;<span class="ty">string</span>&gt; <span class="fn">FetchDataAsync</span>() {
+    <span class="kw">await</span> Task.<span class="fn">Delay</span>(<span class="num">1000</span>);
+    <span class="kw">return</span> <span class="str">"Data fetched!"</span>;
+}
+
+<span class="cm">// 3. Generics — type-safe reusable code</span>
+<span class="ty">List</span>&lt;<span class="ty">string</span>&gt; names <span class="op">=</span> <span class="kw">new</span>();
+<span class="ty">Dictionary</span>&lt;<span class="ty">string</span>, <span class="ty">int</span>&gt; scores <span class="op">=</span> <span class="kw">new</span>();
+
+<span class="cm">// 4. Lambda expressions</span>
+<span class="ty">Func</span>&lt;<span class="ty">int</span>, <span class="ty">int</span>&gt; square <span class="op">=</span> x <span class="op">=></span> x <span class="op">*</span> x;
+
+<span class="cm">// 5. ASP.NET Core — build web APIs!</span>
+<span class="cm">// app.MapGet("/hello", () => "Hello World!");</span>
+
+<span class="cm">// 🎉 You've mastered the fundamentals!</span>`
+    },
+    quiz: [
+      { q: 'What is LINQ used for?', opts: ['File I/O','Querying collections and databases with SQL-like syntax','Async programming','Creating UI'], ans: 1, exp: 'LINQ (Language Integrated Query) allows querying arrays, lists, databases, and XML using familiar C# syntax.' },
+      { q: 'What does async/await help with?', opts: ['Faster math','Running code without blocking the main thread','Better string handling','Memory management'], ans: 1, exp: 'async/await enables non-blocking asynchronous code, keeping apps responsive while waiting for I/O operations.' },
+      { q: 'What framework do you use to build web APIs in .NET?', opts: ['Blazor','WinForms','ASP.NET Core','MAUI'], ans: 2, exp: 'ASP.NET Core is the modern cross-platform framework for building web APIs, MVC apps, and minimal APIs.' }
+    ],
+    challenges: [
+      { title:'Mini Project: Student Manager', difficulty:'hard', desc:'Build a mini Student Management System: Create Student class (Id, Name, Grade). Create a list of 3 students. Write methods to: Add student, Find by name, Print all students. Demonstrate all.', hint:'class Student { public int Id; public string Name; public double Grade; }\nList<Student> students = new();\nvoid Add(Student s) => students.Add(s);\nStudent Find(string name) => students.FirstOrDefault(s => s.Name == name);\nvoid PrintAll() { foreach(var s in students) Console.WriteLine($"{s.Id}: {s.Name} - {s.Grade}"); }', check: (v) => v.includes('class Student') && v.includes('List') && v.includes('foreach') }
+    ]
+  }
+];
+
+// STATE
+const done = new Set(JSON.parse(localStorage.getItem('csharpdone') || '[]'));
+
+function saveState() {
+  try { localStorage.setItem('csharpdone', JSON.stringify([...done])); } catch(e) {}
+  updateProgress();
+}
+
+function updateProgress() {
+  const pct = (done.size / TOPICS.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${done.size} / ${TOPICS.length} done`;
+  document.querySelectorAll('.topic-btn').forEach(btn => {
+    const id = btn.dataset.id;
+    if (done.has(id)) { btn.classList.add('done'); btn.querySelector('.check').textContent = '✓'; }
+    else { btn.classList.remove('done'); btn.querySelector('.check').textContent = ''; }
+  });
+  document.querySelectorAll('.topic-card').forEach(card => {
+    if (done.has(card.dataset.id)) card.classList.add('done-card'); else card.classList.remove('done-card');
+  });
+}
+
+// BUILD SIDEBAR
+function buildSidebar() {
+  const sb = document.getElementById('sidebar');
+  TOPICS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'topic-btn' + (done.has(t.id) ? ' done' : '');
+    btn.dataset.id = t.id;
+    btn.innerHTML = `<span class="num">${t.num}.</span> ${t.name} <span class="check">${done.has(t.id) ? '✓' : ''}</span>`;
+    btn.onclick = () => showTopic(t.id);
+    sb.appendChild(btn);
+  });
+}
+
+// BUILD HOME
+function buildHome() {
+  const main = document.getElementById('main');
+  const home = document.createElement('div');
+  home.id = 'view-home';
+  home.className = 'home-view topic-view active';
+  home.innerHTML = `
+    <div class="hero">
+      <h1>Master <span>C#</span><br>25 Topics</h1>
+      <p>Your complete roadmap from Variables to OOP. Theory + Code Examples + Quizzes + Challenges.</p>
+    </div>
+    <div class="stats-row">
+      <div class="stat"><div class="val">${TOPICS.length}</div><div class="lbl">Topics</div></div>
+      <div class="stat"><div class="val">${TOPICS.reduce((s,t)=>s+t.quiz.length,0)}</div><div class="lbl">Quiz Questions</div></div>
+      <div class="stat"><div class="val">${TOPICS.reduce((s,t)=>s+t.challenges.length,0)}</div><div class="lbl">Challenges</div></div>
+    </div>
+    <div class="topics-grid" id="topicsGrid"></div>
+  `;
+  main.appendChild(home);
+
+  const grid = home.querySelector('#topicsGrid');
+  TOPICS.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'topic-card' + (done.has(t.id) ? ' done-card' : '');
+    card.dataset.id = t.id;
+    card.innerHTML = `<span class="card-num">${t.num}.</span><span class="card-name">${t.name}</span><span class="card-check">${done.has(t.id) ? '✓' : ''}</span>`;
+    card.onclick = () => showTopic(t.id);
+    grid.appendChild(card);
+  });
+}
+
+// BUILD TOPIC VIEWS
+function buildTopicViews() {
+  const main = document.getElementById('main');
+  TOPICS.forEach((t, idx) => {
+    const view = document.createElement('div');
+    view.id = `view-${t.id}`;
+    view.className = 'topic-view';
+
+    // TABS CONTENT
+    const quizHTML = t.quiz.map((q,qi) => `
+      <div class="quiz-q" id="qq-${t.id}-${qi}">
+        <div class="quiz-q-text">Q${qi+1}. ${q.q}</div>
+        <div class="quiz-options">
+          ${q.opts.map((opt,oi) => `<button class="quiz-opt" onclick="answerQuiz('${t.id}',${qi},${oi},${q.ans})" data-qi="${qi}" data-oi="${oi}">
+            <span class="opt-letter">${['A','B','C','D'][oi]}</span>${opt}
+          </button>`).join('')}
+        </div>
+        <div class="quiz-explanation" id="exp-${t.id}-${qi}">💡 ${q.exp}</div>
+      </div>
+    `).join('');
+
+    const challengeHTML = t.challenges.map((ch,ci) => `
+      <div class="challenge">
+        <div class="challenge-header">
+          <div class="challenge-title">🎯 ${ch.title}</div>
+          <span class="difficulty ${ch.difficulty}">${ch.difficulty.toUpperCase()}</span>
+        </div>
+        <div class="challenge-body">
+          <div class="challenge-desc">${ch.desc}</div>
+          <textarea class="challenge-editor" id="ced-${t.id}-${ci}" placeholder="Write your C# code here..."></textarea>
+          <div class="challenge-actions">
+            <button class="btn btn-primary" onclick="checkChallenge('${t.id}',${ci})">▶ Check Answer</button>
+            <button class="btn btn-secondary" onclick="showHint('${t.id}',${ci})">💡 Show Hint</button>
+          </div>
+          <div class="challenge-result" id="cres-${t.id}-${ci}"></div>
+        </div>
+      </div>
+    `).join('');
+
+    view.innerHTML = `
+      <div class="topic-header">
+        <div class="topic-tag">TOPIC ${t.num} OF ${TOPICS.length}</div>
+        <div class="topic-title">${t.name.replace(/(\w+)/, '<span>$1</span>')}</div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this,'${t.id}','theory')">📚 Theory</button>
+        <button class="tab" onclick="switchTab(this,'${t.id}','quiz')">🧠 Quiz</button>
+        <button class="tab" onclick="switchTab(this,'${t.id}','practice')">💻 Practice</button>
+        <button class="tab" onclick="switchTab(this,'${t.id}','ai')">🤖 Ask AI</button>
+      </div>
+
+      <!-- THEORY TAB -->
+      <div id="tab-${t.id}-theory">
+        <div class="theory-section">
+          <h3>📖 Overview</h3>
+          <p>${t.theory.summary}</p>
+        </div>
+        <div class="theory-section">
+          <h3>🔑 Key Points</h3>
+          <ul>${t.theory.keyPoints.map(kp => `<li>${kp}</li>`).join('')}</ul>
+        </div>
+        <div class="theory-section">
+          <h3>💻 Code Example</h3>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+            <pre>${t.theory.code}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ TAB -->
+      <div id="tab-${t.id}-quiz" style="display:none">
+        <div class="quiz-wrap">${quizHTML}</div>
+      </div>
+
+      <!-- PRACTICE TAB -->
+      <div id="tab-${t.id}-practice" style="display:none">
+        <div class="practical-wrap">${challengeHTML}</div>
+      </div>
+
+      <!-- AI TAB -->
+      <div id="tab-${t.id}-ai" style="display:none">
+        <div class="ai-section">
+          <h3>🤖 Ask AI about "${t.name}"</h3>
+          <div class="ai-input-row">
+            <input class="ai-input" id="ai-input-${t.id}" placeholder="e.g. Can you give me another example? What's the difference between...?" onkeydown="if(event.key==='Enter')askAI('${t.id}','${t.name}')">
+            <button class="btn btn-primary" onclick="askAI('${t.id}','${t.name}')">Ask →</button>
+          </div>
+          <div class="ai-response" id="ai-resp-${t.id}"></div>
+        </div>
+      </div>
+
+      <div class="done-section">
+        <p>Finished studying this topic?</p>
+        <button class="btn-done ${done.has(t.id) ? 'marked' : ''}" id="done-btn-${t.id}" onclick="markDone('${t.id}')">
+          ${done.has(t.id) ? '✓ Completed' : 'Mark as Done ✓'}
+        </button>
+      </div>
+
+      <div class="nav-arrows">
+        ${idx > 0 ? `<button class="btn btn-secondary" onclick="showTopic('${TOPICS[idx-1].id}')">← ${TOPICS[idx-1].name}</button>` : ''}
+        ${idx < TOPICS.length-1 ? `<button class="btn btn-primary" onclick="showTopic('${TOPICS[idx+1].id}')">Next: ${TOPICS[idx+1].name} →</button>` : ''}
+      </div>
+    `;
+    main.appendChild(view);
+  });
+}
+
+// NAVIGATION
+function showTopic(id) {
+  document.querySelectorAll('.topic-view').forEach(v => v.classList.remove('active'));
+  const view = document.getElementById(`view-${id}`);
+  if (view) { view.classList.add('active'); view.scrollIntoView({behavior:'smooth', block:'start'}); }
+  document.querySelectorAll('.topic-btn').forEach(b => { b.classList.toggle('active', b.dataset.id === id); });
+}
+
+function showHome() {
+  document.querySelectorAll('.topic-view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-home').classList.add('active');
+  document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
+}
+
+// TABS
+function switchTab(btn, topicId, tab) {
+  const allTabs = ['theory','quiz','practice','ai'];
+  allTabs.forEach(t => {
+    const el = document.getElementById(`tab-${topicId}-${t}`);
+    if (el) el.style.display = t === tab ? 'block' : 'none';
+  });
+  btn.closest('.tabs').querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// QUIZ
+function answerQuiz(topicId, qi, oi, ans) {
+  const container = document.getElementById(`qq-${topicId}-${qi}`);
+  if (container.classList.contains('answered')) return;
+  container.classList.add('answered');
+  const opts = container.querySelectorAll('.quiz-opt');
+  opts.forEach((opt, i) => {
+    opt.classList.add('disabled');
+    if (i === ans) opt.classList.add('correct');
+    else if (i === oi && oi !== ans) opt.classList.add('wrong');
+  });
+  document.getElementById(`exp-${topicId}-${qi}`).classList.add('show');
+}
+
+// CHALLENGES
+const hints = {};
+TOPICS.forEach(t => t.challenges.forEach((ch, ci) => { hints[`${t.id}-${ci}`] = ch.hint; }));
+
+function showHint(topicId, ci) {
+  const editor = document.getElementById(`ced-${topicId}-${ci}`);
+  editor.value = hints[`${topicId}-${ci}`];
+  const res = document.getElementById(`cres-${topicId}-${ci}`);
+  res.className = 'challenge-result pass';
+  res.textContent = '💡 Hint shown! Study the pattern, then try to write it from memory.';
+}
+
+function checkChallenge(topicId, ci) {
+  const topic = TOPICS.find(t => t.id === topicId);
+  const challenge = topic.challenges[ci];
+  const code = document.getElementById(`ced-${topicId}-${ci}`).value;
+  const res = document.getElementById(`cres-${topicId}-${ci}`);
+  if (code.trim().length < 10) {
+    res.className = 'challenge-result fail';
+    res.textContent = '❌ Please write some code first!';
+    return;
+  }
+  if (challenge.check(code)) {
+    res.className = 'challenge-result pass';
+    res.textContent = '✅ Great job! Your code has the key elements. Test it in a real C# environment to verify output.';
+  } else {
+    res.className = 'challenge-result fail';
+    res.textContent = '⚠️ Missing some key elements. Click "Show Hint" for guidance. Keep trying!';
+  }
+}
+
+// MARK DONE
+function markDone(id) {
+  if (done.has(id)) { done.delete(id); }
+  else { done.add(id); }
+  saveState();
+  const btn = document.getElementById(`done-btn-${id}`);
+  if (btn) {
+    btn.className = 'btn-done' + (done.has(id) ? ' marked' : '');
+    btn.textContent = done.has(id) ? '✓ Completed' : 'Mark as Done ✓';
+  }
+  updateProgress();
+}
+
+// COPY CODE
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText);
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = 'Copy', 2000);
+}
+
+// AI CHAT
+async function askAI(topicId, topicName) {
+  const input = document.getElementById(`ai-input-${topicId}`);
+  const resp = document.getElementById(`ai-resp-${topicId}`);
+  const q = input.value.trim();
+  if (!q) return;
+
+  resp.className = 'ai-response show';
+  resp.innerHTML = '<span class="ai-loading">Thinking...</span>';
+  input.value = '';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `You are a C# expert tutor helping a student learn C#. They are studying the topic "${topicName}". Give clear, concise answers with short code examples when helpful. Use plain text, no markdown formatting. Keep responses focused and under 300 words.`,
+        messages: [{ role: 'user', content: q }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(c => c.text || '').join('') || 'No response.';
+    resp.textContent = text;
+  } catch(e) {
+    resp.textContent = 'Could not connect to AI. Check your connection and try again.';
+  }
+}
+
+// LOGO click = home
+document.querySelector('.logo').style.cursor = 'pointer';
+document.querySelector('.logo').onclick = showHome;
+
+// INIT
+buildSidebar();
+buildHome();
+buildTopicViews();
+updateProgress();
+</script>
+</body>
+</html>
